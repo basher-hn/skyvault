@@ -3,110 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
   <title>SkyVault — تعديل الملف الشخصي</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
-    .wrap { max-width: 640px; margin: 0 auto; }
-    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 22px; display: grid; gap: 14px; }
-    label { display: grid; gap: 6px; font-size: 14px; color: #cbd5e1; }
-    input, textarea {
-      width: 100%; border-radius: 9px; border: 1px solid #2b3e6b;
-      background: #0b1020; color: #e6edf7; padding: 11px 12px; font-size: 14px;
-    }
-    textarea { min-height: 100px; resize: vertical; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    button, a.btn {
-      border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 600;
-      cursor: pointer; color: #fff; background: #2563eb; text-decoration: none; font-size: 14px;
-    }
-    a.btn.secondary { background: #263554; }
-    #status { color: #fbbf24; font-size: 14px; min-height: 20px; }
-  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <form id="profile-form" class="card">
-      <h2 style="margin:0;">تعديل الملف الشخصي</h2>
-      <label>
-        الاسم
-        <input id="name-input" type="text" maxlength="80" required />
-      </label>
-      <label>
-        النبذة التعريفية
-        <textarea id="bio-input" maxlength="200"></textarea>
-      </label>
-      <label>
-        رابط الصورة (اختياري، يبدأ بـ https://)
-        <input id="photo-input" type="url" maxlength="500" placeholder="https://..." />
-      </label>
-      <div class="row">
-        <button type="submit">حفظ التعديلات</button>
-        <a class="btn secondary" href="./profile.html">رجوع</a>
+  <main class="sv-main sv-main-narrow">
+    <div class="sv-page-head">
+      <div>
+        <h1 class="sv-page-title">تعديل الملف الشخصي</h1>
+        <p class="sv-muted">حدّث اسمك والنبذة التعريفية وصورة الحساب</p>
       </div>
-      <div id="status"></div>
+      <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./profile.html">رجوع</a>
+    </div>
+
+    <form id="profile-form" class="sv-card sv-form">
+      <div class="sv-row" style="gap:14px;">
+        <img id="preview-avatar" src="" alt="" style="width:64px; height:64px; border-radius:50%; object-fit:cover; background:#dbeafe; border:2px solid var(--border); display:none;" />
+        <div class="sv-muted" style="font-size:13px;">معاينة الصورة الشخصية الحالية</div>
+      </div>
+
+      <div class="sv-field">
+        <label for="name-input">الاسم</label>
+        <input id="name-input" class="sv-input" type="text" maxlength="80" placeholder="اكتب اسمك" required />
+      </div>
+
+      <div class="sv-field">
+        <label for="bio-input">النبذة التعريفية <span id="bio-count" class="sv-muted" style="font-size:12px;">(0/200)</span></label>
+        <textarea id="bio-input" class="sv-textarea" maxlength="200" placeholder="اكتب نبذة مختصرة عنك..."></textarea>
+      </div>
+
+      <div class="sv-field">
+        <label for="photo-input">رابط الصورة الشخصية (اختياري، يبدأ بـ https://)</label>
+        <input id="photo-input" class="sv-input" type="url" maxlength="500" placeholder="https://..." dir="ltr" />
+      </div>
+
+      <div class="sv-row">
+        <button id="save-btn" class="sv-btn" type="submit">حفظ التعديلات</button>
+        <a class="sv-btn sv-btn-secondary" href="./profile.html">إلغاء</a>
+      </div>
+
+      <div id="status-alert" class="sv-alert"></div>
     </form>
-  </div>
+  </main>
 
   <script type="module">
-    import { FIREBASE_CONFIG } from "./config.js";
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import { getUserProfile, saveUserProfile } from "./app.js";
+    import { mountLayout, showToast } from "./layout.js";
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    const statusEl = document.getElementById("status");
     const nameInput = document.getElementById("name-input");
     const bioInput = document.getElementById("bio-input");
+    const bioCount = document.getElementById("bio-count");
     const photoInput = document.getElementById("photo-input");
+    const previewAvatar = document.getElementById("preview-avatar");
+    const saveBtn = document.getElementById("save-btn");
+    const statusAlert = document.getElementById("status-alert");
 
     let currentUser = null;
-    let existingCreatedAt = null;
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = "./index.html";
+    function setAlert(msg, type = "info") {
+      if (!msg) {
+        statusAlert.className = "sv-alert";
+        statusAlert.textContent = "";
         return;
       }
-      currentUser = user;
-      const snap = await get(ref(db, `users/${user.uid}`));
-      const data = snap.exists() ? snap.val() : {};
-      nameInput.value = data.name || user.displayName || "";
-      bioInput.value = data.bio || "";
-      photoInput.value = data.photoURL || user.photoURL || "";
-      existingCreatedAt = typeof data.createdAt === "number" ? data.createdAt : Date.now();
+      statusAlert.className = `sv-alert show ${type}`;
+      statusAlert.textContent = msg;
+    }
+
+    function updateBioCount() {
+      bioCount.textContent = `(${bioInput.value.length}/200)`;
+    }
+
+    function updateAvatarPreview() {
+      const url = photoInput.value.trim();
+      if (url.startsWith("https://")) {
+        previewAvatar.src = url;
+        previewAvatar.style.display = "block";
+      } else {
+        previewAvatar.style.display = "none";
+      }
+    }
+
+    bioInput.addEventListener("input", updateBioCount);
+    photoInput.addEventListener("input", updateAvatarPreview);
+
+    mountLayout({
+      activePage: "profile",
+      requireAuth: true,
+      onAuth: async (user) => {
+        if (!user) return;
+        currentUser = user;
+        const data = (await getUserProfile(user.uid)) || {};
+        nameInput.value = data.name || user.displayName || "";
+        bioInput.value = data.bio || "";
+        photoInput.value = data.photoURL || user.photoURL || "";
+        updateBioCount();
+        updateAvatarPreview();
+      }
     });
 
     document.getElementById("profile-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
 
-      const name = nameInput.value.trim().slice(0, 80);
-      const bio = bioInput.value.trim().slice(0, 200);
-      const photoRaw = photoInput.value.trim().slice(0, 500);
-      const photoURL = photoRaw.startsWith("https://") ? photoRaw : "";
-
-      if (!name) {
-        statusEl.textContent = "الاسم مطلوب.";
-        return;
-      }
-
-      statusEl.textContent = "جاري الحفظ...";
+      saveBtn.disabled = true;
+      setAlert("جاري حفظ التعديلات...", "info");
       try {
-        await set(ref(db, `users/${currentUser.uid}`), {
-          name,
-          email: (currentUser.email || "").slice(0, 120),
-          bio,
-          photoURL,
-          createdAt: existingCreatedAt || Date.now(),
-          updatedAt: Date.now()
+        await saveUserProfile(currentUser, {
+          name: nameInput.value,
+          bio: bioInput.value,
+          photoURL: photoInput.value
         });
-        statusEl.textContent = "تم حفظ التعديلات بنجاح.";
+        setAlert("تم حفظ التعديلات بنجاح.", "success");
+        showToast("تم تحديث ملفك الشخصي.", "success");
       } catch (err) {
-        statusEl.textContent = "فشل الحفظ: " + err.message;
+        setAlert("فشل الحفظ: " + err.message, "error");
+        showToast("فشل حفظ التعديلات.", "error");
+      } finally {
+        saveBtn.disabled = false;
       }
     });
   </script>

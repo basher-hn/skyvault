@@ -3,66 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
   <title>SkyVault — الملف الشخصي</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
-    .wrap { max-width: 640px; margin: 0 auto; }
-    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 22px; display: grid; gap: 14px; }
-    .head { display: flex; gap: 14px; align-items: center; }
-    img.avatar { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; background: #1e2b4a; }
-    .muted { color: #9fb0cc; font-size: 14px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    a.btn {
-      border-radius: 9px; padding: 10px 14px; font-weight: 600;
-      color: #fff; background: #2563eb; text-decoration: none; font-size: 14px;
-    }
-    a.btn.secondary { background: #263554; }
-  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="head">
-        <img id="avatar" class="avatar" src="" alt="" />
-        <div>
-          <h2 id="name" style="margin:0 0 4px;">جاري التحميل...</h2>
-          <div id="email" class="muted"></div>
+  <main class="sv-main sv-main-narrow">
+    <div class="sv-page-head">
+      <div>
+        <h1 class="sv-page-title">الملف الشخصي</h1>
+        <p class="sv-muted">معلومات حسابك وإحصائيات مساحتك السحابية</p>
+      </div>
+      <a class="sv-btn sv-btn-sm" href="./edit-profile.html">تعديل الملف</a>
+    </div>
+
+    <section class="sv-card sv-form">
+      <div class="sv-row" style="gap:16px;">
+        <img id="avatar" src="" alt="" style="width:76px; height:76px; border-radius:50%; object-fit:cover; background:#dbeafe; border:2px solid var(--border); display:none;" />
+        <div id="avatar-fallback" class="sv-brand-icon" style="width:76px; height:76px; border-radius:50%; font-size:28px; color:#fff; font-weight:800;">U</div>
+        <div style="flex:1; min-width:180px;">
+          <div class="sv-row" style="gap:8px; margin-bottom:4px;">
+            <h2 id="name" style="font-size:22px; font-weight:800;">جاري التحميل...</h2>
+            <span id="admin-badge" class="sv-pill" style="display:none; margin:0; padding:3px 10px; font-size:12px;">أدمن</span>
+          </div>
+          <div id="email" class="sv-muted"></div>
+          <div id="joined" class="sv-muted" style="font-size:12.5px; margin-top:2px;"></div>
         </div>
       </div>
-      <div>
-        <div class="muted" style="margin-bottom:4px;">النبذة التعريفية</div>
-        <div id="bio">لا توجد نبذة بعد.</div>
+
+      <div class="sv-card-flat" style="background:var(--surface-soft);">
+        <div class="sv-muted" style="font-size:13px; margin-bottom:4px; font-weight:700;">النبذة التعريفية</div>
+        <div id="bio" style="font-size:15px;">لا توجد نبذة بعد.</div>
       </div>
-      <div class="row">
-        <a class="btn" href="./edit-profile.html">تعديل الملف الشخصي</a>
-        <a class="btn secondary" href="./my-files.html">ملفاتي</a>
+
+      <div class="sv-stats-grid" style="margin-bottom:0;">
+        <div class="sv-stat-card">
+          <div class="sv-stat-label">ملفاتك المرفوعة</div>
+          <div id="p-files" class="sv-stat-value">0</div>
+        </div>
+        <div class="sv-stat-card">
+          <div class="sv-stat-label">المساحة المستخدمة</div>
+          <div id="p-size" class="sv-stat-value">0 B</div>
+        </div>
       </div>
-    </div>
-  </div>
+
+      <div class="sv-row" style="padding-top:4px;">
+        <a class="sv-btn" href="./edit-profile.html">تعديل البيانات</a>
+        <a class="sv-btn sv-btn-secondary" href="./my-files.html">الذهاب إلى ملفاتي</a>
+        <a id="admin-link" class="sv-btn sv-btn-soft" href="./admin.html" style="display:none;">لوحة الإدارة</a>
+      </div>
+    </section>
+  </main>
 
   <script type="module">
-    import { FIREBASE_CONFIG } from "./config.js";
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import {
+      getUserProfile,
+      watchUserFiles,
+      formatFileSize,
+      formatDate
+    } from "./app.js";
+    import { mountLayout } from "./layout.js";
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
+    let unsub = null;
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = "./index.html";
-        return;
+    mountLayout({
+      activePage: "profile",
+      requireAuth: true,
+      onAuth: async (user, meta = {}) => {
+        if (!user) return;
+
+        const data = (await getUserProfile(user.uid)) || {};
+        const displayName = data.name || user.displayName || "مستخدم";
+        document.getElementById("name").textContent = displayName;
+        document.getElementById("email").textContent = data.email || user.email || "";
+        document.getElementById("bio").textContent = data.bio || "لا توجد نبذة بعد.";
+        document.getElementById("joined").textContent = data.createdAt
+          ? `تاريخ الانضمام: ${formatDate(data.createdAt)}`
+          : "";
+
+        const photo = data.photoURL || user.photoURL || "";
+        const avatar = document.getElementById("avatar");
+        const fallback = document.getElementById("avatar-fallback");
+        if (photo) {
+          avatar.src = photo;
+          avatar.style.display = "block";
+          fallback.style.display = "none";
+        } else {
+          fallback.textContent = displayName.charAt(0).toUpperCase();
+          fallback.style.display = "grid";
+          avatar.style.display = "none";
+        }
+
+        if (meta.isAdmin) {
+          document.getElementById("admin-badge").style.display = "inline-flex";
+          document.getElementById("admin-link").style.display = "inline-flex";
+        }
+
+        if (unsub) unsub();
+        unsub = watchUserFiles(user.uid, (items) => {
+          const total = items.reduce((sum, f) => sum + (f.size || 0), 0);
+          document.getElementById("p-files").textContent = items.length;
+          document.getElementById("p-size").textContent = formatFileSize(total);
+        });
       }
-      const snap = await get(ref(db, `users/${user.uid}`));
-      const data = snap.exists() ? snap.val() : {};
-      document.getElementById("name").textContent = data.name || user.displayName || "User";
-      document.getElementById("email").textContent = data.email || user.email || "";
-      document.getElementById("bio").textContent = data.bio || "لا توجد نبذة بعد.";
-      const avatar = document.getElementById("avatar");
-      if (data.photoURL || user.photoURL) avatar.src = data.photoURL || user.photoURL;
     });
   </script>
 </body>

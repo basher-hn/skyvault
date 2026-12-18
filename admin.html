@@ -3,100 +3,228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyVault — الإدارة</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .muted { color: #9fb0cc; font-size: 13px; }
-    .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
-    button, a.btn {
-      border: 0; border-radius: 9px; padding: 9px 13px; font-weight: 600;
-      cursor: pointer; color: #fff; background: #2563eb; text-decoration: none; font-size: 13px;
-    }
-    button.danger { background: #dc2626; }
-    a.btn.secondary { background: #263554; }
-    #status { color: #fbbf24; margin-bottom: 12px; min-height: 20px; font-size: 14px; }
-  </style>
+  <meta name="theme-color" content="#2563eb" />
+  <title>SkyVault — لوحة الإدارة</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="card row">
-      <h2 style="margin:0;">لوحة الإدارة</h2>
-      <a class="btn secondary" href="./my-files.html">ملفاتي</a>
+  <main class="sv-main">
+    <div class="sv-page-head">
+      <div>
+        <h1 class="sv-page-title">لوحة الإدارة</h1>
+        <p class="sv-muted">مراجعة وإدارة الملفات المشتركة على المنصة</p>
+      </div>
+      <div class="sv-row">
+        <button id="refresh-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button" style="display:none;">تحديث القائمة</button>
+        <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./my-files.html">ملفاتي</a>
+      </div>
     </div>
-    <div id="status"></div>
-    <div id="list"></div>
-  </div>
+
+    <div id="access-alert" class="sv-alert" style="margin-bottom:18px;"></div>
+
+    <div id="admin-panel" style="display:none;">
+      <section class="sv-stats-grid">
+        <div class="sv-stat-card">
+          <div class="sv-stat-label">الملفات المشتركة</div>
+          <div id="adm-count" class="sv-stat-value">0</div>
+        </div>
+        <div class="sv-stat-card">
+          <div class="sv-stat-label">إجمالي التحميلات</div>
+          <div id="adm-downloads" class="sv-stat-value">0</div>
+        </div>
+        <div class="sv-stat-card">
+          <div class="sv-stat-label">الحجم الإجمالي</div>
+          <div id="adm-size" class="sv-stat-value">0 B</div>
+        </div>
+      </section>
+
+      <div class="sv-toolbar">
+        <div class="sv-search-box">
+          <input id="admin-search" class="sv-input" type="search" placeholder="ابحث باسم الملف أو اسم المالك..." />
+        </div>
+      </div>
+
+      <section id="admin-list" class="sv-files-grid">
+        <div class="sv-empty">جاري تحميل الملفات المشتركة...</div>
+      </section>
+    </div>
+  </main>
 
   <script type="module">
-    import { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG } from "./config.js";
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-    import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import {
+      getAllSharedFiles,
+      deleteUserFile,
+      formatFileSize,
+      formatDate,
+      isImageExtension
+    } from "./app.js";
+    import { mountLayout, showToast } from "./layout.js";
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-    const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+    const accessAlert = document.getElementById("access-alert");
+    const adminPanel = document.getElementById("admin-panel");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const searchInput = document.getElementById("admin-search");
+    const listEl = document.getElementById("admin-list");
 
-    const statusEl = document.getElementById("status");
-    const listEl = document.getElementById("list");
+    let sharedFiles = [];
 
-    async function loadShared() {
-      const snap = await get(ref(db, "shared"));
-      listEl.innerHTML = "";
-      if (!snap.exists()) {
-        listEl.innerHTML = '<p class="muted">لا توجد ملفات مشتركة.</p>';
+    function setAlert(msg, type = "info") {
+      if (!msg) {
+        accessAlert.className = "sv-alert";
+        accessAlert.textContent = "";
         return;
       }
-      snap.forEach((child) => {
-        const id = child.key;
-        const item = child.val();
-        const card = document.createElement("div");
-        card.className = "card row";
-        card.innerHTML = `
-          <div>
-            <div><strong>${item.name || id}</strong></div>
-            <div class="muted">المالك: ${item.ownerName || item.uid} • التحميلات: ${item.downloads || 0}</div>
-          </div>
-        `;
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger";
-        delBtn.textContent = "حذف";
-        delBtn.addEventListener("click", async () => {
-          try {
-            if (item.storagePath) {
-              await supabase.storage.from(SUPABASE_CONFIG.bucketName).remove([item.storagePath]);
-            }
-            if (item.uid) {
-              await remove(ref(db, `userFiles/${item.uid}/${id}`)).catch(() => {});
-            }
-            await remove(ref(db, `shared/${id}`));
-            statusEl.textContent = "تم حذف الملف.";
-            await loadShared();
-          } catch (err) {
-            statusEl.textContent = "فشل الحذف: " + err.message;
-          }
-        });
-        card.appendChild(delBtn);
-        listEl.appendChild(card);
-      });
+      accessAlert.className = `sv-alert show ${type}`;
+      accessAlert.textContent = msg;
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = "./index.html";
+    function updateStats(items) {
+      const totalDownloads = items.reduce((s, i) => s + (i.downloads || 0), 0);
+      const totalBytes = items.reduce((s, i) => s + (i.size || 0), 0);
+      document.getElementById("adm-count").textContent = items.length;
+      document.getElementById("adm-downloads").textContent = totalDownloads;
+      document.getElementById("adm-size").textContent = formatFileSize(totalBytes);
+    }
+
+    function renderShared() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = sharedFiles.filter((item) => {
+        if (!q) return true;
+        return (
+          (item.name || "").toLowerCase().includes(q) ||
+          (item.ownerName || "").toLowerCase().includes(q) ||
+          (item.uid || "").toLowerCase().includes(q)
+        );
+      });
+
+      listEl.innerHTML = "";
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="sv-empty">لا توجد ملفات مشتركة مطابقة.</div>';
         return;
       }
-      if ((user.email || "").toLowerCase() !== SITE_CONFIG.adminEmail.toLowerCase()) {
-        statusEl.textContent = "هذه الصفحة مخصصة للأدمن فقط.";
-        return;
+
+      for (const item of filtered) {
+        const card = document.createElement("article");
+        card.className = "sv-file-card";
+
+        const media = document.createElement("div");
+        media.className = "sv-file-media";
+
+        if (isImageExtension(item.ext) && item.publicUrl) {
+          const img = document.createElement("img");
+          img.src = item.publicUrl;
+          img.alt = item.name || "";
+          img.loading = "lazy";
+          media.appendChild(img);
+        } else {
+          const box = document.createElement("div");
+          box.className = "sv-file-type-box";
+          box.innerHTML = `<span>${(item.ext || "FILE").toUpperCase()}</span>`;
+          media.appendChild(box);
+        }
+
+        const pill = document.createElement("span");
+        pill.className = "sv-ext-pill";
+        pill.textContent = `${item.downloads || 0} تحميل`;
+        media.appendChild(pill);
+        card.appendChild(media);
+
+        const body = document.createElement("div");
+        body.className = "sv-file-body";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "sv-file-name";
+        nameEl.title = item.name || "";
+        nameEl.textContent = item.name || item.id;
+        body.appendChild(nameEl);
+
+        const ownerEl = document.createElement("div");
+        ownerEl.className = "sv-file-meta";
+        ownerEl.innerHTML = `<span>المالك: ${item.ownerName || "غير معروف"}</span><span>${formatFileSize(item.size || 0)}</span>`;
+        body.appendChild(ownerEl);
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "sv-muted";
+        dateEl.style.fontSize = "12px";
+        dateEl.textContent = `تاريخ الرفع: ${formatDate(item.createdAt)}`;
+        body.appendChild(dateEl);
+
+        const actions = document.createElement("div");
+        actions.className = "sv-file-actions";
+
+        const viewLink = document.createElement("a");
+        viewLink.className = "sv-btn sv-btn-soft sv-btn-sm";
+        viewLink.href = `./file.html?id=${encodeURIComponent(item.id)}&shared=1`;
+        viewLink.textContent = "عرض";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "sv-btn sv-btn-secondary sv-btn-sm";
+        copyBtn.textContent = "نسخ";
+        copyBtn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(item.publicUrl || "").catch(() => {});
+          showToast("تم نسخ الرابط.", "success");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "sv-btn sv-btn-danger sv-btn-sm";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm(`حذف "${item.name}" نهائياً من التخزين وقاعدة البيانات؟`)) return;
+          delBtn.disabled = true;
+          try {
+            await deleteUserFile(item.uid, item.id, item);
+            showToast("تم حذف الملف بنجاح.", "success");
+            await loadShared();
+          } catch (err) {
+            showToast("فشل الحذف: " + err.message, "error");
+            delBtn.disabled = false;
+          }
+        });
+
+        actions.appendChild(viewLink);
+        actions.appendChild(copyBtn);
+        actions.appendChild(delBtn);
+        body.appendChild(actions);
+
+        card.appendChild(body);
+        listEl.appendChild(card);
       }
-      await loadShared();
+    }
+
+    async function loadShared() {
+      listEl.innerHTML = '<div class="sv-empty">جاري تحديث القائمة...</div>';
+      try {
+        sharedFiles = await getAllSharedFiles();
+        updateStats(sharedFiles);
+        renderShared();
+      } catch (err) {
+        setAlert("فشل جلب الملفات: " + err.message, "error");
+      }
+    }
+
+    searchInput.addEventListener("input", renderShared);
+    refreshBtn.addEventListener("click", loadShared);
+
+    mountLayout({
+      activePage: "admin",
+      requireAuth: true,
+      requireAdmin: true,
+      onAuth: async (user, meta = {}) => {
+        if (!user) return;
+        if (!meta.isAdmin) {
+          adminPanel.style.display = "none";
+          refreshBtn.style.display = "none";
+          setAlert("عذراً، هذه الصفحة مخصصة لحساب الإدارة فقط.", "error");
+          return;
+        }
+        setAlert("");
+        adminPanel.style.display = "block";
+        refreshBtn.style.display = "inline-flex";
+        await loadShared();
+      }
     });
   </script>
 </body>

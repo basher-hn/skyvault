@@ -3,144 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyVault — المصادقة</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #0b1020;
-      color: #e6edf7;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: #121a30;
-      border: 1px solid #233154;
-      border-radius: 16px;
-      padding: 28px;
-      text-align: center;
-    }
-    h1 { margin: 0 0 8px; font-size: 26px; }
-    p { margin: 0 0 22px; color: #9fb0cc; line-height: 1.6; font-size: 14px; }
-    .actions { display: grid; gap: 10px; }
-    button, a.btn {
-      width: 100%;
-      padding: 12px 16px;
-      border: 0;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: #2563eb;
-      text-decoration: none;
-      display: inline-block;
-    }
-    button.secondary, a.btn.secondary { background: #263554; }
-    #status { margin-top: 16px; font-size: 13px; color: #fbbf24; min-height: 20px; word-break: break-word; }
-  </style>
+  <meta name="theme-color" content="#2563eb" />
+  <title>SkyVault — تسجيل الدخول وإدارة الحساب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <main class="card">
-    <h1 id="site-title">SkyVault</h1>
-    <p>إدارة الدخول والحساب عبر Firebase Auth</p>
+  <main class="sv-main sv-main-narrow sv-main-center">
+    <section class="sv-card" style="width:100%; max-width:460px; text-align:center;">
+      <div class="sv-brand-icon" style="width:54px; height:54px; border-radius:16px; margin:0 auto 14px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+        </svg>
+      </div>
 
-    <div class="actions">
-      <button id="google-login-btn" type="button">الدخول أو تبديل حساب Google</button>
-      <a class="btn secondary" href="./my-files.html">الذهاب إلى ملفاتي</a>
-      <button id="logout-btn" class="secondary" type="button">تسجيل الخروج</button>
-    </div>
+      <h1 id="site-title" class="sv-page-title" style="margin-bottom:6px;">SkyVault</h1>
+      <p class="sv-muted" style="margin-bottom:20px;">تسجيل الدخول أو تبديل حساب Google لإدارة ملفاتك</p>
 
-    <div id="status"></div>
+      <div id="account-box" class="sv-card-flat" style="display:none; margin-bottom:18px; text-align:right;">
+        <div class="sv-row" style="gap:12px;">
+          <img id="auth-avatar" src="" alt="" style="width:46px; height:46px; border-radius:50%; object-fit:cover; background:#dbeafe; display:none;" />
+          <div style="min-width:0; flex:1;">
+            <div id="auth-name" style="font-weight:800; font-size:15px;"></div>
+            <div id="auth-email" class="sv-muted" style="font-size:13px; overflow:hidden; text-overflow:ellipsis;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sv-form" style="gap:10px;">
+        <button id="google-login-btn" class="sv-btn sv-btn-full" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.38-1.58 4.05-5.27 4.05-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 3.91 14.69 3 12.17 3 7.1 3 3 7.1 3 12.28s4.1 9.28 9.17 9.28c5.29 0 8.8-3.72 8.8-8.95 0-.6-.06-1.06-.15-1.51z"/>
+          </svg>
+          <span id="login-label">الدخول بحساب Google</span>
+        </button>
+
+        <a id="my-files-link" class="sv-btn sv-btn-soft sv-btn-full" href="./my-files.html" style="display:none;">
+          الذهاب إلى ملفاتي
+        </a>
+
+        <button id="logout-btn" class="sv-btn sv-btn-danger sv-btn-full" type="button" style="display:none;">
+          تسجيل الخروج
+        </button>
+      </div>
+
+      <div id="status-alert" class="sv-alert" style="margin-top:16px;"></div>
+    </section>
   </main>
 
   <script type="module">
-    import { SITE_CONFIG, FIREBASE_CONFIG } from "./config.js";
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-    import {
-      getDatabase,
-      ref,
-      get,
-      set
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js".replace("firebase-auth.js", "firebase-database.js");
+    import { SITE_CONFIG, signInWithGoogle, signOutUser, syncUserProfile } from "./app.js";
+    import { mountLayout, showToast } from "./layout.js";
 
-    document.getElementById("site-title").textContent = SITE_CONFIG.siteName;
+    document.getElementById("site-title").textContent = SITE_CONFIG.siteName || "SkyVault";
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-    const provider = new GoogleAuthProvider();
-
-    const statusEl = document.getElementById("status");
+    const accountBox = document.getElementById("account-box");
+    const avatarEl = document.getElementById("auth-avatar");
+    const nameEl = document.getElementById("auth-name");
+    const emailEl = document.getElementById("auth-email");
     const loginBtn = document.getElementById("google-login-btn");
+    const loginLabel = document.getElementById("login-label");
+    const myFilesLink = document.getElementById("my-files-link");
     const logoutBtn = document.getElementById("logout-btn");
+    const statusAlert = document.getElementById("status-alert");
 
-    async function syncUserProfile(user) {
-      const userRef = ref(db, `users/${user.uid}`);
-      const snap = await get(userRef);
-      const now = Date.now();
-
-      const safeName = (user.displayName || "User").slice(0, 80);
-      const safeEmail = (user.email || "").slice(0, 120);
-      const safePhoto =
-        typeof user.photoURL === "string" &&
-        user.photoURL.length <= 500 &&
-        user.photoURL.startsWith("https://")
-          ? user.photoURL
-          : "";
-
-      const prev = snap.exists() ? (snap.val() || {}) : {};
-      await set(userRef, {
-        name: safeName,
-        email: safeEmail,
-        bio: typeof prev.bio === "string" ? prev.bio.slice(0, 200) : "",
-        photoURL: safePhoto,
-        createdAt: typeof prev.createdAt === "number" ? prev.createdAt : now,
-        updatedAt: now
-      });
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        statusEl.textContent = "غير مسجّل دخول حالياً.";
+    function setAlert(msg, type = "info") {
+      if (!msg) {
+        statusAlert.className = "sv-alert";
+        statusAlert.textContent = "";
         return;
       }
-      statusEl.textContent = `مسجّل كـ: ${user.email || user.uid}`;
-      try {
-        await syncUserProfile(user);
-      } catch (err) {
-        statusEl.textContent = "تعذر مزامنة الحساب: " + err.message;
+      statusAlert.className = `sv-alert show ${type}`;
+      statusAlert.textContent = msg;
+    }
+
+    mountLayout({
+      activePage: "",
+      requireAuth: false,
+      onAuth: async (user) => {
+        if (!user) {
+          accountBox.style.display = "none";
+          myFilesLink.style.display = "none";
+          logoutBtn.style.display = "none";
+          loginLabel.textContent = "الدخول بحساب Google";
+          setAlert("سجّل الدخول للبدء برفع وإدارة ملفاتك.", "info");
+          return;
+        }
+
+        accountBox.style.display = "block";
+        myFilesLink.style.display = "inline-flex";
+        logoutBtn.style.display = "inline-flex";
+        loginLabel.textContent = "تبديل حساب Google";
+        nameEl.textContent = user.displayName || "مستخدم SkyVault";
+        emailEl.textContent = user.email || "";
+        if (user.photoURL) {
+          avatarEl.src = user.photoURL;
+          avatarEl.style.display = "block";
+        } else {
+          avatarEl.style.display = "none";
+        }
+
+        try {
+          await syncUserProfile(user);
+          setAlert("أنت مسجّل الدخول حالياً ويمكنك إدارة ملفاتك.", "success");
+        } catch (err) {
+          setAlert("تعذر مزامنة بيانات الحساب: " + err.message, "error");
+        }
       }
     });
 
     loginBtn.addEventListener("click", async () => {
-      statusEl.textContent = "جاري فتح نافذة Google...";
+      loginBtn.disabled = true;
+      setAlert("جاري فتح نافذة Google...", "info");
       try {
-        const cred = await signInWithPopup(auth, provider);
+        const cred = await signInWithGoogle();
         await syncUserProfile(cred.user);
+        showToast("تم تسجيل الدخول بنجاح.", "success");
         window.location.href = "./my-files.html";
       } catch (err) {
-        statusEl.textContent = "فشل الدخول: " + err.message;
+        setAlert("فشل تسجيل الدخول: " + err.message, "error");
+      } finally {
+        loginBtn.disabled = false;
       }
     });
 
     logoutBtn.addEventListener("click", async () => {
       try {
-        await signOut(auth);
-        statusEl.textContent = "تم تسجيل الخروج.";
+        await signOutUser();
+        showToast("تم تسجيل الخروج.", "info");
       } catch (err) {
-        statusEl.textContent = "فشل الخروج: " + err.message;
+        setAlert("فشل الخروج: " + err.message, "error");
       }
     });
   </script>

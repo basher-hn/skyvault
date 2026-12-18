@@ -3,50 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
   <title>SkyVault — سياسة الخصوصية</title>
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <main class="card" style="display:grid; gap:14px; line-height:1.7;">
-      <div class="row" style="justify-content:space-between;">
-        <h1 id="site-title" style="margin:0; font-size:26px;">SkyVault</h1>
-        <a class="btn secondary" href="./index.html">الرئيسية</a>
+  <main class="sv-main sv-main-narrow">
+    <div class="sv-page-head">
+      <div>
+        <h1 id="site-title" class="sv-page-title">سياسة الخصوصية</h1>
+        <p class="sv-muted">كيف نحفظ بيانات حسابك وملفاتك داخل المنصة</p>
       </div>
-      <p class="muted" style="margin:0;">كيف نتعامل مع بيانات حسابك وملفاتك داخل المنصة</p>
+      <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./index.html">الرئيسية</a>
+    </div>
 
+    <article class="sv-card sv-form">
       <section>
-        <h2 style="margin:0 0 6px; font-size:18px;">1. البيانات التي نجمعها</h2>
-        <p style="margin:0;">عند تسجيل الدخول عبر Google نحفظ بيانات الملف الشخصي الأساسية (الاسم، البريد الإلكتروني، الصورة الشخصية، والنبذة التعريفية) في Firebase Realtime Database.</p>
+        <h2 style="font-size:18px; margin-bottom:6px;">1. البيانات التي نجمعها</h2>
+        <p class="sv-muted">عند تسجيل الدخول عبر Google نحفظ بيانات الملف الشخصي الأساسية (الاسم، البريد الإلكتروني، الصورة الشخصية، والنبذة التعريفية) في Firebase Realtime Database.</p>
       </section>
 
       <section>
-        <h2 style="margin:0 0 6px; font-size:18px;">2. تخزين الملفات والمشاركة</h2>
-        <p id="storage-info" style="margin:0;">تُرفع الملفات إلى Supabase Storage ضمن باكت skyvault، وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها قد تكون متاحة للعرض حسب إعدادات المشاركة.</p>
+        <h2 style="font-size:18px; margin-bottom:6px;">2. تخزين الملفات والمشاركة</h2>
+        <p id="storage-info" class="sv-muted">تُرفع الملفات إلى Supabase Storage وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها تكون متاحة عبر صفحة المشاركة.</p>
       </section>
 
       <section>
-        <h2 style="margin:0 0 6px; font-size:18px;">3. الصلاحيات والحماية</h2>
-        <p style="margin:0;">تُقيّد قراءة وكتابة بيانات المستخدمين وملفاتهم بقواعد وصول تعتمد على هوية المستخدم، مع صلاحيات إشراف مخصصة لحساب الإدارة.</p>
+        <h2 style="font-size:18px; margin-bottom:6px;">3. الصلاحيات والحماية</h2>
+        <p class="sv-muted">تُقيّد قراءة وكتابة بيانات المستخدمين وملفاتهم بقواعد وصول تعتمد على هوية المستخدم، مع صلاحيات إشراف مخصصة لحساب الإدارة.</p>
       </section>
 
       <section>
-        <h2 style="margin:0 0 6px; font-size:18px;">4. التواصل والطلبات</h2>
-        <p id="contact-info" style="margin:0;">للاستفسار أو طلب إزالة بيانات، يمكنك التواصل عبر البريد: hejjrs2@gmail.com.</p>
+        <h2 style="font-size:18px; margin-bottom:6px;">4. التواصل والطلبات</h2>
+        <p id="contact-info" class="sv-muted">للاستفسار أو طلب إزالة بيانات، يمكنك التواصل عبر البريد الإلكتروني للإدارة.</p>
       </section>
 
-      <div class="row" style="padding-top:6px;">
-        <a class="btn secondary" href="./terms.html">شروط الاستخدام</a>
-        <a class="btn secondary" href="./contact.html">تواصل معنا</a>
+      <div class="sv-row" style="padding-top:6px;">
+        <a class="sv-btn sv-btn-soft sv-btn-sm" href="./terms.html">شروط الاستخدام</a>
+        <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./contact.html">تواصل معنا</a>
       </div>
-    </main>
-  </div>
+    </article>
+  </main>
 
   <script type="module">
-    import { SITE_CONFIG, SUPABASE_CONFIG } from "./config.js";
+    import { SITE_CONFIG, SUPABASE_CONFIG } from "./app.js";
+    import { mountLayout } from "./layout.js";
+
+    mountLayout({ activePage: "", requireAuth: false });
+
     document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — سياسة الخصوصية`;
     document.getElementById("storage-info").textContent =
-      `تُرفع الملفات إلى Supabase Storage ضمن باكت ${SUPABASE_CONFIG.bucketName}، وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها قد تكون متاحة للعرض حسب إعدادات المشاركة.`;
+      `تُرفع الملفات إلى Supabase Storage ضمن باكت ${SUPABASE_CONFIG.bucketName}، وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها تكون متاحة عبر صفحة المشاركة.`;
     document.getElementById("contact-info").textContent =
       `للاستفسار أو طلب إزالة بيانات، يمكنك التواصل عبر البريد: ${SITE_CONFIG.adminEmail}.`;
   </script>

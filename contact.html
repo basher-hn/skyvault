@@ -3,84 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
   <title>SkyVault — تواصل معنا</title>
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <main class="card" style="display:grid; gap:14px;">
-      <div class="row" style="justify-content:space-between;">
-        <h1 id="site-title" style="margin:0; font-size:26px;">SkyVault — تواصل معنا</h1>
-        <a class="btn secondary" href="./index.html">الرئيسية</a>
+  <main class="sv-main sv-main-narrow">
+    <div class="sv-page-head">
+      <div>
+        <h1 id="site-title" class="sv-page-title">تواصل معنا</h1>
+        <p class="sv-muted">
+          للدعم الفني أو الإبلاغ عن ملف مخالف: <strong id="admin-email-text" style="color:var(--text);">hejjrs2@gmail.com</strong>
+        </p>
       </div>
+      <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./index.html">الرئيسية</a>
+    </div>
 
-      <p class="muted" style="margin:0;">
-        للاستفسارات التقنية، الإبلاغ عن ملف مخالف، أو طلب إزالة بيانات الحساب:
-        <strong id="admin-email-text" style="color:var(--text);">hejjrs2@gmail.com</strong>
-      </p>
+    <section class="sv-card">
+      <form id="contact-form" class="sv-form">
+        <div class="sv-field">
+          <label for="sender-name">الاسم</label>
+          <input id="sender-name" class="sv-input" type="text" maxlength="80" placeholder="اكتب اسمك" required />
+        </div>
 
-      <form id="contact-form" style="display:grid; gap:12px;">
-        <label style="display:grid; gap:6px; font-size:14px;">
-          الاسم
-          <input id="sender-name" type="text" maxlength="80" placeholder="اكتب اسمك" required />
-        </label>
+        <div class="sv-field">
+          <label for="sender-email">البريد الإلكتروني</label>
+          <input id="sender-email" class="sv-input" type="email" maxlength="120" placeholder="name@example.com" dir="ltr" required />
+        </div>
 
-        <label style="display:grid; gap:6px; font-size:14px;">
-          البريد الإلكتروني
-          <input id="sender-email" type="email" maxlength="120" placeholder="name@example.com" required />
-        </label>
+        <div class="sv-field">
+          <label for="subject">الموضوع</label>
+          <input id="subject" class="sv-input" type="text" maxlength="120" placeholder="مثال: دعم فني أو بلاغ عن ملف" required />
+        </div>
 
-        <label style="display:grid; gap:6px; font-size:14px;">
-          الموضوع
-          <input id="subject" type="text" maxlength="120" placeholder="مثال: دعم فني أو بلاغ" required />
-        </label>
+        <div class="sv-field">
+          <label for="message">الرسالة</label>
+          <textarea id="message" class="sv-textarea" maxlength="1000" placeholder="اكتب تفاصيل رسالتك هنا..." required></textarea>
+        </div>
 
-        <label style="display:grid; gap:6px; font-size:14px;">
-          الرسالة
-          <textarea id="message" maxlength="1000" placeholder="اكتب تفاصيل رسالتك هنا..." required></textarea>
-        </label>
-
-        <div class="row">
-          <button type="submit">إرسال عبر البريد</button>
-          <a id="mailto-direct" class="btn secondary" href="mailto:hejjrs2@gmail.com">فتح البريد مباشرة</a>
+        <div class="sv-row">
+          <button class="sv-btn" type="submit">إرسال عبر البريد</button>
+          <a id="mailto-direct" class="sv-btn sv-btn-secondary" href="mailto:hejjrs2@gmail.com">فتح البريد مباشرة</a>
         </div>
       </form>
-
-      <div id="status" class="status"></div>
-
-      <div class="row" style="padding-top:4px;">
-        <a class="btn secondary" href="./privacy.html">سياسة الخصوصية</a>
-        <a class="btn secondary" href="./terms.html">شروط الاستخدام</a>
-        <a class="btn secondary" href="./my-files.html">ملفاتي</a>
-      </div>
-    </main>
-  </div>
+    </section>
+  </main>
 
   <script type="module">
-    import { SITE_CONFIG } from "./config.js";
+    import { SITE_CONFIG } from "./app.js";
+    import { mountLayout, showToast } from "./layout.js";
+
+    mountLayout({ activePage: "", requireAuth: false });
 
     const adminEmail = SITE_CONFIG.adminEmail || "hejjrs2@gmail.com";
     document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — تواصل معنا`;
     document.getElementById("admin-email-text").textContent = adminEmail;
     document.getElementById("mailto-direct").href = `mailto:${encodeURIComponent(adminEmail)}`;
 
-    const form = document.getElementById("contact-form");
-    const statusEl = document.getElementById("status");
-
-    form.addEventListener("submit", (e) => {
+    document.getElementById("contact-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("sender-name").value.trim();
       const email = document.getElementById("sender-email").value.trim();
       const subject = document.getElementById("subject").value.trim();
       const message = document.getElementById("message").value.trim();
 
-      const body = `الاسم: ${name}\nالبريد: ${email}\n\n${message}`;
+      const body = `الاسم: ${name}
+البريد: ${email}
+
+${message}`;
       const mailtoUrl =
         `mailto:${encodeURIComponent(adminEmail)}` +
         `?subject=${encodeURIComponent(`[${SITE_CONFIG.siteName}] ${subject}`)}` +
         `&body=${encodeURIComponent(body)}`;
 
-      statusEl.textContent = "جاري فتح تطبيق البريد الإلكتروني...";
+      showToast("جاري فتح تطبيق البريد الإلكتروني...", "info");
       window.location.href = mailtoUrl;
     });
   </script>

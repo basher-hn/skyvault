@@ -1,4 +1,4 @@
-const CACHE_NAME = "skyvault-v4";
+const CACHE_NAME = "skyvault-v5";
 
 const CORE_ASSETS = [
   "./",
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   "./terms.html",
   "./404.html",
   "./config.js",
+  "./app.js",
   "./layout.js",
   "./style.css",
   "./manifest.json"
@@ -51,7 +52,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // للصفحات: شبكة أولاً مع رجوع للكاش أو 404 عند انقطاع النت
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
@@ -65,7 +65,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // للملفات الثابتة: كاش أولاً مع تحديث بالخلفية
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
