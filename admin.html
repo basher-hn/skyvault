@@ -1,1 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyVault — الإدارة</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .muted { color: #9fb0cc; font-size: 13px; }
+    .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button, a.btn {
+      border: 0; border-radius: 9px; padding: 9px 13px; font-weight: 600;
+      cursor: pointer; color: #fff; background: #2563eb; text-decoration: none; font-size: 13px;
+    }
+    button.danger { background: #dc2626; }
+    a.btn.secondary { background: #263554; }
+    #status { color: #fbbf24; margin-bottom: 12px; min-height: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <h2 style="margin:0;">لوحة الإدارة</h2>
+      <a class="btn secondary" href="./my-files.html">ملفاتي</a>
+    </div>
+    <div id="status"></div>
+    <div id="list"></div>
+  </div>
 
+  <script type="module">
+    import { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG } from "./config.js";
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("list");
+
+    async function loadShared() {
+      const snap = await get(ref(db, "shared"));
+      listEl.innerHTML = "";
+      if (!snap.exists()) {
+        listEl.innerHTML = '<p class="muted">لا توجد ملفات مشتركة.</p>';
+        return;
+      }
+      snap.forEach((child) => {
+        const id = child.key;
+        const item = child.val();
+        const card = document.createElement("div");
+        card.className = "card row";
+        card.innerHTML = `
+          <div>
+            <div><strong>${item.name || id}</strong></div>
+            <div class="muted">المالك: ${item.ownerName || item.uid} • التحميلات: ${item.downloads || 0}</div>
+          </div>
+        `;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          try {
+            if (item.storagePath) {
+              await supabase.storage.from(SUPABASE_CONFIG.bucketName).remove([item.storagePath]);
+            }
+            if (item.uid) {
+              await remove(ref(db, `userFiles/${item.uid}/${id}`)).catch(() => {});
+            }
+            await remove(ref(db, `shared/${id}`));
+            statusEl.textContent = "تم حذف الملف.";
+            await loadShared();
+          } catch (err) {
+            statusEl.textContent = "فشل الحذف: " + err.message;
+          }
+        });
+        card.appendChild(delBtn);
+        listEl.appendChild(card);
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "./index.html";
+        return;
+      }
+      if ((user.email || "").toLowerCase() !== SITE_CONFIG.adminEmail.toLowerCase()) {
+        statusEl.textContent = "هذه الصفحة مخصصة للأدمن فقط.";
+        return;
+      }
+      await loadShared();
+    });
+  </script>
+</body>
+</html>
