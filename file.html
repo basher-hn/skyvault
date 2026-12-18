@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
-  <title>SkyVault — تفاصيل ومشاركة الملف</title>
+  <title>SkyVault — تفاصيل وتحميل الملف</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -19,39 +19,121 @@
     </div>
 
     <section class="sv-card sv-form">
+      <!-- File Preview Stage -->
       <div id="preview-stage" class="sv-preview-stage">
         <div class="sv-muted">جاري تجهيز المعاينة...</div>
       </div>
 
+      <!-- File Stats -->
       <div id="stats-row" class="sv-stats-grid" style="margin-bottom:0; display:none;">
         <div class="sv-stat-card">
-          <div class="sv-stat-label">الحجم</div>
-          <div id="meta-size" class="sv-stat-value" style="font-size:18px;">—</div>
+          <div class="sv-stat-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sv-stat-label">الحجم</div>
+            <div id="meta-size" class="sv-stat-value" style="font-size:17px;">—</div>
+          </div>
         </div>
+
         <div class="sv-stat-card">
-          <div class="sv-stat-label">الصيغة</div>
-          <div id="meta-ext" class="sv-stat-value" style="font-size:18px;">—</div>
+          <div class="sv-stat-icon sky" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sv-stat-label">الصيغة</div>
+            <div id="meta-ext" class="sv-stat-value" style="font-size:17px;">—</div>
+          </div>
         </div>
+
         <div class="sv-stat-card">
-          <div class="sv-stat-label">التحميلات</div>
-          <div id="meta-downloads" class="sv-stat-value" style="font-size:18px;">0</div>
+          <div class="sv-stat-icon green" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sv-stat-label">التحميلات</div>
+            <div id="meta-downloads" class="sv-stat-value" style="font-size:17px;">0</div>
+          </div>
         </div>
       </div>
 
-      <div id="links-section" class="sv-form" style="display:none; gap:12px;">
+      <!-- Circular Countdown Gate (Hidden Links Until Timer Finishes) -->
+      <div id="countdown-gate" class="sv-countdown-card" style="display:none;">
+        <div class="sv-pill" style="margin-bottom:0;">
+          <span>جاري تجهيز رابط التحميل المباشر</span>
+        </div>
+
+        <div class="sv-timer-ring" aria-live="polite">
+          <svg viewBox="0 0 140 140">
+            <defs>
+              <linearGradient id="svTimerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#0ea5e9" />
+              </linearGradient>
+            </defs>
+            <circle class="sv-timer-track" cx="70" cy="70" r="58" />
+            <circle id="timer-progress" class="sv-timer-progress" cx="70" cy="70" r="58" />
+          </svg>
+          <div class="sv-timer-center">
+            <span id="timer-num" class="sv-timer-num">8</span>
+            <span class="sv-timer-unit">ثوانٍ</span>
+          </div>
+        </div>
+
+        <div id="timer-step" class="sv-timer-step">جاري فحص سلامة الملف وتجهيز الخادم السريع...</div>
+        <div class="sv-muted" style="font-size:13px;">سيظهر زر التحميل المباشر والروابط تلقائياً فور انتهاء العدّ التنازلي</div>
+      </div>
+
+      <!-- Unlocked Download & Links Section -->
+      <div id="ready-box" class="sv-ready-box">
+        <div class="sv-download-cta">
+          <span class="sv-pill sv-pill-success" style="margin-bottom:0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>رابط التحميل المباشر جاهز الآن</span>
+          </span>
+
+          <button id="download-btn" class="sv-btn sv-btn-success sv-btn-lg" type="button" style="min-width:250px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="download-btn-label">تحميل مباشر للهاتف الآن</span>
+          </button>
+
+          <div id="dl-progress-box" class="sv-progress-box" style="width:100%; max-width:360px; margin-top:4px;">
+            <div class="sv-progress-head" style="color:var(--success);">
+              <span id="dl-progress-label">جاري حفظ الملف...</span>
+              <span id="dl-progress-pct">0%</span>
+            </div>
+            <div class="sv-progress-wrap">
+              <div id="dl-progress-bar" class="sv-progress-bar" style="background:linear-gradient(90deg, #10b981, #059669);"></div>
+            </div>
+          </div>
+
+          <div class="sv-muted" style="font-size:12.5px;">ينزل الملف مباشرة إلى ذاكرة الهاتف بدون فتح صفحات إعلانية</div>
+        </div>
+
+        <div class="sv-field">
+          <label for="share-url-input">رابط صفحة المشاركة (مع العدّاد)</label>
+          <div class="sv-copy-row">
+            <input id="share-url-input" class="sv-input" type="text" readonly />
+            <button id="copy-share" class="sv-btn sv-btn-soft sv-btn-sm" type="button">نسخ</button>
+          </div>
+        </div>
+
         <div class="sv-field">
           <label for="direct-url-input">الرابط المباشر للملف</label>
           <div class="sv-copy-row">
             <input id="direct-url-input" class="sv-input" type="text" readonly />
             <button id="copy-direct" class="sv-btn sv-btn-soft sv-btn-sm" type="button">نسخ</button>
-          </div>
-        </div>
-
-        <div class="sv-field">
-          <label for="share-url-input">رابط صفحة المشاركة</label>
-          <div class="sv-copy-row">
-            <input id="share-url-input" class="sv-input" type="text" readonly />
-            <button id="copy-share" class="sv-btn sv-btn-soft sv-btn-sm" type="button">نسخ</button>
           </div>
         </div>
 
@@ -61,16 +143,6 @@
             <input id="embed-code-input" class="sv-input" type="text" readonly />
             <button id="copy-embed" class="sv-btn sv-btn-soft sv-btn-sm" type="button">نسخ</button>
           </div>
-        </div>
-
-        <div class="sv-row" style="padding-top:4px;">
-          <a id="download-btn" class="sv-btn" href="#" target="_blank" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>تحميل / فتح الملف</span>
-          </a>
         </div>
       </div>
 
@@ -88,6 +160,12 @@
     } from "./app.js";
     import { mountLayout, showToast } from "./layout.js";
 
+    // مدة العدّ التنازلي بالثواني (يمكنك تغييرها بسهولة إلى 7 أو 10)
+    const COUNTDOWN_SECONDS = 8;
+
+    const VIDEO_EXTS = ["mp4", "webm", "mov"];
+    const AUDIO_EXTS = ["mp3", "wav", "ogg", "m4a"];
+
     const params = new URLSearchParams(window.location.search);
     const fileId = params.get("id");
     const isSharedMode = params.get("shared") === "1";
@@ -96,15 +174,34 @@
     const metaEl = document.getElementById("file-meta");
     const previewStage = document.getElementById("preview-stage");
     const statsRow = document.getElementById("stats-row");
-    const linksSection = document.getElementById("links-section");
+
+    const countdownGate = document.getElementById("countdown-gate");
+    const timerProgress = document.getElementById("timer-progress");
+    const timerNum = document.getElementById("timer-num");
+    const timerStep = document.getElementById("timer-step");
+
+    const readyBox = document.getElementById("ready-box");
     const directInput = document.getElementById("direct-url-input");
     const shareInput = document.getElementById("share-url-input");
     const embedField = document.getElementById("embed-field");
     const embedInput = document.getElementById("embed-code-input");
+
     const downloadBtn = document.getElementById("download-btn");
+    const downloadBtnLabel = document.getElementById("download-btn-label");
+    const dlProgressBox = document.getElementById("dl-progress-box");
+    const dlProgressLabel = document.getElementById("dl-progress-label");
+    const dlProgressPct = document.getElementById("dl-progress-pct");
+    const dlProgressBar = document.getElementById("dl-progress-bar");
     const statusAlert = document.getElementById("status-alert");
 
+    const RADIUS = 58;
+    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+    timerProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
+    timerProgress.style.strokeDashoffset = "0";
+
     let currentFile = null;
+    let countdownStarted = false;
+    let timerInterval = null;
 
     function setAlert(msg, type = "info") {
       if (!msg) {
@@ -122,8 +219,71 @@
         await navigator.clipboard.writeText(text);
         showToast(successMsg, "success");
       } catch {
-        showToast("تعذر النسخ، انسخ النص يدوياً.", "error");
+        showToast("تعذر النسخ التلقائي.", "error");
       }
+    }
+
+    function buildSupabaseDownloadUrl(publicUrl, filename) {
+      if (!publicUrl) return "";
+      const sep = publicUrl.includes("?") ? "&" : "?";
+      return `${publicUrl}${sep}download=${encodeURIComponent(filename || "file")}`;
+    }
+
+    function unlockDownloadSection(data) {
+      countdownGate.style.display = "none";
+
+      const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(fileId)}&shared=1`;
+      directInput.value = data.publicUrl || "";
+      shareInput.value = shareUrl;
+
+      if (isImageExtension(data.ext) && data.publicUrl) {
+        embedField.style.display = "grid";
+        embedInput.value = `<img src="${data.publicUrl}" alt="${(data.name || "image").replace(/"/g, "&quot;")}" />`;
+      } else {
+        embedField.style.display = "none";
+      }
+
+      readyBox.classList.add("show");
+      showToast("رابط التحميل المباشر جاهز الآن!", "success");
+    }
+
+    function startCountdown(data) {
+      if (countdownStarted) return;
+      countdownStarted = true;
+
+      let remaining = COUNTDOWN_SECONDS;
+      countdownGate.style.display = "flex";
+      timerNum.textContent = String(remaining);
+      timerProgress.style.strokeDashoffset = "0";
+
+      const updateStepMessage = (sec) => {
+        if (sec > Math.ceil(COUNTDOWN_SECONDS * 0.65)) {
+          timerStep.textContent = "جاري فحص سلامة الملف والتحقق من الرابط...";
+        } else if (sec > Math.ceil(COUNTDOWN_SECONDS * 0.3)) {
+          timerStep.textContent = "جاري تجهيز خادم التحميل السريع...";
+        } else {
+          timerStep.textContent = "لحظات قليلة... جاري توليد رابط التحميل المباشر";
+        }
+      };
+
+      updateStepMessage(remaining);
+
+      timerInterval = setInterval(() => {
+        remaining -= 1;
+        const elapsed = COUNTDOWN_SECONDS - Math.max(remaining, 0);
+        const offset = (elapsed / COUNTDOWN_SECONDS) * CIRCUMFERENCE;
+        timerProgress.style.strokeDashoffset = String(offset);
+
+        if (remaining > 0) {
+          timerNum.textContent = String(remaining);
+          updateStepMessage(remaining);
+        } else {
+          clearInterval(timerInterval);
+          timerNum.textContent = "0";
+          timerStep.textContent = "تم تجهيز الرابط بنجاح!";
+          setTimeout(() => unlockDownloadSection(data), 280);
+        }
+      }, 1000);
     }
 
     function renderFile(data) {
@@ -137,35 +297,139 @@
       document.getElementById("meta-downloads").textContent = data.downloads || 0;
       statsRow.style.display = "grid";
 
-      const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(fileId)}&shared=1`;
-      directInput.value = data.publicUrl || "";
-      shareInput.value = shareUrl;
-      downloadBtn.href = data.publicUrl || "#";
-      linksSection.style.display = "grid";
-
       previewStage.innerHTML = "";
-      if (isImageExtension(data.ext) && data.publicUrl) {
+      const ext = (data.ext || "").toLowerCase();
+
+      if (isImageExtension(ext) && data.publicUrl) {
         const img = document.createElement("img");
         img.src = data.publicUrl;
         img.alt = data.name || "";
         previewStage.appendChild(img);
-
-        embedField.style.display = "grid";
-        embedInput.value = `<img src="${data.publicUrl}" alt="${(data.name || "image").replace(/"/g, "&quot;")}" />`;
+      } else if (VIDEO_EXTS.includes(ext) && data.publicUrl) {
+        const video = document.createElement("video");
+        video.src = data.publicUrl;
+        video.controls = true;
+        previewStage.appendChild(video);
+      } else if (AUDIO_EXTS.includes(ext) && data.publicUrl) {
+        const audio = document.createElement("audio");
+        audio.src = data.publicUrl;
+        audio.controls = true;
+        audio.style.width = "100%";
+        previewStage.appendChild(audio);
       } else {
-        embedField.style.display = "none";
         const box = document.createElement("div");
-        box.className = "sv-file-type-box";
+        box.className = "sv-file-type-box sv-type-default";
         box.innerHTML = `
-          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/>
           </svg>
-          <span>ملف ${(data.ext || "FILE").toUpperCase()} — جاهز للتحميل</span>
+          <span>ملف ${(data.ext || "FILE").toUpperCase()} • ${formatFileSize(data.size || 0)}</span>
         `;
         previewStage.appendChild(box);
       }
+
+      // تشغيل العدّاد الدائري قبل إظهار رابط التحميل
+      startCountdown(data);
     }
+
+    // تحميل مباشر حقيقي إلى ذاكرة الهاتف بدون فتح تبويب معاينة
+    async function triggerDirectPhoneDownload() {
+      if (!currentFile?.publicUrl) return;
+
+      downloadBtn.disabled = true;
+      downloadBtnLabel.textContent = "جاري تنزيل الملف إلى جهازك...";
+      dlProgressBox.style.display = "block";
+      dlProgressBar.style.width = "12%";
+      dlProgressPct.textContent = "...";
+      dlProgressLabel.textContent = "جاري سحب الملف...";
+
+      // زيادة عدّاد التحميل في Firebase
+      try {
+        await incrementSharedDownloads(fileId);
+        const dlEl = document.getElementById("meta-downloads");
+        dlEl.textContent = String((parseInt(dlEl.textContent, 10) || 0) + 1);
+      } catch (_) {}
+
+      const fileName = currentFile.name || `skyvault-file.${currentFile.ext || "bin"}`;
+      const serverDownloadUrl = buildSupabaseDownloadUrl(currentFile.publicUrl, fileName);
+
+      // للملفات الكبيرة جداً (> 45 MB) نستخدم رابط Supabase Attachment مباشرة لتفادي استهلاك رام الهاتف
+      const isVeryLarge = (currentFile.size || 0) > 45 * 1024 * 1024;
+      if (isVeryLarge) {
+        dlProgressBar.style.width = "100%";
+        dlProgressPct.textContent = "100%";
+        dlProgressLabel.textContent = "بدأ التحميل عبر المتصفح...";
+        window.location.assign(serverDownloadUrl);
+        setTimeout(() => {
+          downloadBtn.disabled = false;
+          downloadBtnLabel.textContent = "تحميل مباشر للهاتف الآن";
+          dlProgressBox.style.display = "none";
+        }, 1800);
+        return;
+      }
+
+      try {
+        const response = await fetch(serverDownloadUrl, { mode: "cors" });
+        if (!response.ok) throw new Error("Network error");
+
+        const contentLength = Number(response.headers.get("Content-Length") || currentFile.size || 0);
+        let blob;
+
+        if (response.body && contentLength > 0) {
+          const reader = response.body.getReader();
+          const chunks = [];
+          let received = 0;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            const pct = Math.min(99, Math.round((received / contentLength) * 100));
+            dlProgressBar.style.width = `${pct}%`;
+            dlProgressPct.textContent = `${pct}%`;
+          }
+          blob = new Blob(chunks, { type: currentFile.mimeType || "application/octet-stream" });
+        } else {
+          blob = await response.blob();
+        }
+
+        dlProgressBar.style.width = "100%";
+        dlProgressPct.textContent = "100%";
+        dlProgressLabel.textContent = "تم حفظ الملف!";
+
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = fileName;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+        showToast("تم تنزيل الملف مباشرة إلى هاتفك.", "success");
+      } catch {
+        // خطة بديلة مضمونة عبر Supabase Content-Disposition: attachment
+        const link = document.createElement("a");
+        link.href = serverDownloadUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast("بدأ التنزيل المباشر...", "info");
+      } finally {
+        setTimeout(() => {
+          downloadBtn.disabled = false;
+          downloadBtnLabel.textContent = "تحميل مرة أخرى";
+          dlProgressBox.style.display = "none";
+          dlProgressBar.style.width = "0%";
+        }, 1200);
+      }
+    }
+
+    downloadBtn.addEventListener("click", triggerDirectPhoneDownload);
 
     document.getElementById("copy-direct").addEventListener("click", () =>
       copyValue(directInput.value, "تم نسخ الرابط المباشر.")
@@ -176,15 +440,6 @@
     document.getElementById("copy-embed").addEventListener("click", () =>
       copyValue(embedInput.value, "تم نسخ كود التضمين.")
     );
-
-    downloadBtn.addEventListener("click", async () => {
-      if (!fileId) return;
-      try {
-        await incrementSharedDownloads(fileId);
-        const dlEl = document.getElementById("meta-downloads");
-        dlEl.textContent = String((parseInt(dlEl.textContent, 10) || 0) + 1);
-      } catch (_) {}
-    });
 
     mountLayout({
       activePage: "my-files",
@@ -197,6 +452,8 @@
           setAlert("الرابط لا يحتوي على معرّف ملف (id).", "error");
           return;
         }
+
+        if (currentFile) return;
 
         try {
           const data = await getFileDetails(fileId, user, isSharedMode);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
-  <title>SkyVault — ملفاتي</title>
+  <title>SkyVault — مركز الرفع وملفاتي</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -12,78 +12,152 @@
   <main class="sv-main">
     <div class="sv-page-head">
       <div>
-        <h1 class="sv-page-title">ملفاتي السحابية</h1>
-        <p id="welcome-subtitle" class="sv-muted">ارفع ملفاتك وأدر روابط المشاركة من مكان واحد</p>
+        <h1 class="sv-page-title">مركز الرفع السحابي</h1>
+        <p id="welcome-subtitle" class="sv-muted">ارفع صورك وملفاتك بسرعة فائقة مع روابط مشاركة وتحميل مباشر</p>
       </div>
       <div class="sv-row">
         <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./profile.html">الملف الشخصي</a>
       </div>
     </div>
 
+    <!-- Stats Cards -->
     <section class="sv-stats-grid">
       <div class="sv-stat-card">
-        <div class="sv-stat-label">إجمالي الملفات</div>
-        <div id="stat-count" class="sv-stat-value">0</div>
+        <div class="sv-stat-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sv-stat-label">إجمالي الملفات</div>
+          <div id="stat-count" class="sv-stat-value">0</div>
+        </div>
       </div>
+
       <div class="sv-stat-card">
-        <div class="sv-stat-label">الصور المرفوعة</div>
-        <div id="stat-images" class="sv-stat-value">0</div>
+        <div class="sv-stat-icon sky" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sv-stat-label">الصور المرفوعة</div>
+          <div id="stat-images" class="sv-stat-value">0</div>
+        </div>
       </div>
+
       <div class="sv-stat-card">
-        <div class="sv-stat-label">المساحة المستخدمة</div>
-        <div id="stat-size" class="sv-stat-value">0 B</div>
+        <div class="sv-stat-icon green" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sv-stat-label">المساحة المستخدمة</div>
+          <div id="stat-size" class="sv-stat-value">0 B</div>
+        </div>
       </div>
     </section>
 
+    <!-- World-Class Upload Zone -->
     <section class="sv-upload-card">
       <input id="file-input" type="file" multiple hidden />
 
-      <div id="dropzone" class="sv-dropzone" role="button" tabindex="0" aria-label="اختر ملفاً أو اسحبه هنا">
+      <div id="dropzone" class="sv-dropzone" role="button" tabindex="0" aria-label="اختر ملفات للرفع أو اسحبها هنا">
         <div class="sv-dropzone-icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
         </div>
-        <div class="sv-dropzone-title">اضغط لاختيار الملفات أو اسحبها وأفلتها هنا</div>
-        <div id="limit-hint" class="sv-muted">يدعم الصور والمستندات والملفات حتى 100 MB للملف الواحد</div>
-        <div id="selected-badge" class="sv-file-badge" style="display:none;"></div>
+        <div class="sv-dropzone-title">اضغط هنا لاختيار الصور والملفات — أو اسحبها وأفلتها</div>
+        <div id="limit-hint" class="sv-muted">يمكنك رفع عدة ملفات دفعة واحدة أو لصق صورة مباشرة (Ctrl+V) • حتى 100 MB للملف</div>
+        <div class="sv-dropzone-chips">
+          <span class="sv-dropzone-chip">صور PNG / JPG / WEBP</span>
+          <span class="sv-dropzone-chip">مستندات PDF / Office</span>
+          <span class="sv-dropzone-chip">فيديو وصوت وملفات مضغوطة</span>
+        </div>
       </div>
+
+      <!-- Selected Queue -->
+      <div id="upload-queue" class="sv-queue"></div>
 
       <div class="sv-upload-footer">
         <label class="sv-toggle">
           <input id="share-toggle" type="checkbox" checked />
-          <span>نشر رابط مشاركة عام للملف</span>
+          <span>تفعيل صفحة المشاركة والعدّاد العام للملف</span>
         </label>
 
         <div class="sv-row">
-          <button id="clear-btn" class="sv-btn sv-btn-secondary sv-btn-sm" type="button" style="display:none;">إلغاء التحديد</button>
+          <button id="clear-btn" class="sv-btn sv-btn-secondary sv-btn-sm" type="button" style="display:none;">مسح القائمة</button>
           <button id="upload-btn" class="sv-btn" type="button" disabled>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
-            <span>رفع الآن</span>
+            <span id="upload-btn-text">بدء الرفع</span>
           </button>
         </div>
       </div>
 
-      <div id="progress-wrap" class="sv-progress-wrap">
-        <div id="progress-bar" class="sv-progress-bar"></div>
+      <!-- Progress -->
+      <div id="progress-box" class="sv-progress-box">
+        <div class="sv-progress-head">
+          <span id="progress-label">جاري الرفع...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="sv-progress-wrap">
+          <div id="progress-bar" class="sv-progress-bar"></div>
+        </div>
       </div>
+
       <div id="upload-alert" class="sv-alert" style="margin-top:12px;"></div>
+
+      <!-- Instant Post-Upload Result -->
+      <div id="result-card" class="sv-result-card">
+        <div class="sv-row" style="justify-content:space-between;">
+          <div style="font-weight:800; color:var(--success); font-size:15px;">تم الرفع بنجاح — روابط ملفك جاهزة</div>
+          <button id="close-result-btn" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إخفاء</button>
+        </div>
+        <div id="result-list" class="sv-form" style="gap:10px;"></div>
+      </div>
     </section>
 
+    <!-- Search, Filters, Sort & View Switcher -->
     <section class="sv-toolbar">
       <div class="sv-search-box">
-        <input id="search-input" class="sv-input" type="search" placeholder="ابحث باسم الملف أو الصيغة..." />
+        <input id="search-input" class="sv-input" type="search" placeholder="ابحث باسم الملف أو الامتداد..." />
       </div>
 
       <div class="sv-filter-group" id="filter-group">
         <button type="button" class="sv-filter-btn active" data-filter="all">الكل</button>
         <button type="button" class="sv-filter-btn" data-filter="images">الصور</button>
         <button type="button" class="sv-filter-btn" data-filter="docs">المستندات</button>
+        <button type="button" class="sv-filter-btn" data-filter="media">فيديو وصوت</button>
         <button type="button" class="sv-filter-btn" data-filter="other">أخرى</button>
+      </div>
+
+      <div class="sv-row" style="gap:8px;">
+        <select id="sort-select" class="sv-select" style="width:auto; min-width:130px; padding:7px 10px; font-size:13px;">
+          <option value="newest">الأحدث أولاً</option>
+          <option value="oldest">الأقدم أولاً</option>
+          <option value="largest">الأكبر حجماً</option>
+          <option value="name">حسب الاسم</option>
+        </select>
+
+        <div class="sv-view-toggle" aria-label="طريقة العرض">
+          <button id="view-grid-btn" class="sv-view-btn active" type="button" title="عرض شبكة">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+          <button id="view-list-btn" class="sv-view-btn" type="button" title="عرض قائمة">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -92,12 +166,28 @@
     </section>
   </main>
 
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox" class="sv-lightbox" role="dialog" aria-modal="true">
+    <div class="sv-lightbox-inner">
+      <div class="sv-row" style="justify-content:space-between;">
+        <strong id="lb-title" style="font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></strong>
+        <button id="lb-close" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إغلاق</button>
+      </div>
+      <img id="lb-img" class="sv-lightbox-img" src="" alt="" />
+      <div class="sv-row" style="justify-content:flex-end;">
+        <a id="lb-details" class="sv-btn sv-btn-soft sv-btn-sm" href="#">صفحة التفاصيل والعدّاد</a>
+        <button id="lb-download" class="sv-btn sv-btn-success sv-btn-sm" type="button">تحميل مباشر</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import {
       SITE_CONFIG,
       formatFileSize,
       formatDate,
       isImageExtension,
+      getFileExtension,
       watchUserFiles,
       uploadUserFile,
       deleteUserFile
@@ -105,28 +195,88 @@
     import { mountLayout, showToast } from "./layout.js";
 
     const DOC_EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md"];
+    const MEDIA_EXTS = ["mp4", "webm", "mov", "mkv", "mp3", "wav", "ogg", "m4a"];
+    const ZIP_EXTS = ["zip", "rar", "7z", "tar", "gz", "apk"];
 
     const fileInput = document.getElementById("file-input");
     const dropzone = document.getElementById("dropzone");
-    const selectedBadge = document.getElementById("selected-badge");
+    const uploadQueueEl = document.getElementById("upload-queue");
     const shareToggle = document.getElementById("share-toggle");
     const uploadBtn = document.getElementById("upload-btn");
+    const uploadBtnText = document.getElementById("upload-btn-text");
     const clearBtn = document.getElementById("clear-btn");
-    const progressWrap = document.getElementById("progress-wrap");
+    const progressBox = document.getElementById("progress-box");
+    const progressLabel = document.getElementById("progress-label");
+    const progressPct = document.getElementById("progress-pct");
     const progressBar = document.getElementById("progress-bar");
     const uploadAlert = document.getElementById("upload-alert");
+    const resultCard = document.getElementById("result-card");
+    const resultList = document.getElementById("result-list");
     const searchInput = document.getElementById("search-input");
     const filterGroup = document.getElementById("filter-group");
+    const sortSelect = document.getElementById("sort-select");
     const filesGrid = document.getElementById("files-grid");
+    const viewGridBtn = document.getElementById("view-grid-btn");
+    const viewListBtn = document.getElementById("view-list-btn");
+
+    const lightbox = document.getElementById("lightbox");
+    const lbTitle = document.getElementById("lb-title");
+    const lbImg = document.getElementById("lb-img");
+    const lbDetails = document.getElementById("lb-details");
+    const lbDownload = document.getElementById("lb-download");
 
     document.getElementById("limit-hint").textContent =
-      `يدعم الصور والمستندات والملفات حتى ${SITE_CONFIG.maxFileSizeMB || 100} MB للملف الواحد`;
+      `يمكنك رفع عدة ملفات دفعة واحدة أو لصق صورة مباشرة (Ctrl+V) • حتى ${SITE_CONFIG.maxFileSizeMB || 100} MB للملف`;
 
     let currentUser = null;
     let unsubscribeFiles = null;
     let allFiles = [];
     let selectedFiles = [];
+    let previewUrls = [];
     let currentFilter = "all";
+    let lightboxItem = null;
+
+    function buildDownloadUrl(publicUrl, filename) {
+      if (!publicUrl) return "#";
+      const sep = publicUrl.includes("?") ? "&" : "?";
+      return `${publicUrl}${sep}download=${encodeURIComponent(filename || "file")}`;
+    }
+
+    async function forceDirectDownload(publicUrl, filename, btn) {
+      if (!publicUrl) return;
+      const originalText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "جاري التنزيل...";
+      }
+      const dlUrl = buildDownloadUrl(publicUrl, filename);
+      try {
+        const res = await fetch(dlUrl, { mode: "cors" });
+        if (!res.ok) throw new Error("fetch failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = filename || "file";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+        showToast("بدأ التحميل المباشر إلى جهازك.", "success");
+      } catch {
+        const a = document.createElement("a");
+        a.href = dlUrl;
+        a.download = filename || "file";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
+    }
 
     function setAlert(msg, type = "info") {
       if (!msg) {
@@ -138,28 +288,83 @@
       uploadAlert.textContent = msg;
     }
 
-    function updateSelectedUI() {
+    function getTypeClass(ext) {
+      const e = (ext || "").toLowerCase();
+      if (e === "pdf") return "sv-type-pdf";
+      if (DOC_EXTS.includes(e)) return "sv-type-doc";
+      if (ZIP_EXTS.includes(e)) return "sv-type-zip";
+      if (MEDIA_EXTS.includes(e)) return "sv-type-media";
+      return "sv-type-default";
+    }
+
+    function revokePreviews() {
+      previewUrls.forEach((u) => URL.revokeObjectURL(u));
+      previewUrls = [];
+    }
+
+    function renderQueue() {
+      revokePreviews();
+      uploadQueueEl.innerHTML = "";
       if (!selectedFiles.length) {
-        selectedBadge.style.display = "none";
-        selectedBadge.textContent = "";
         uploadBtn.disabled = true;
+        uploadBtnText.textContent = "بدء الرفع";
         clearBtn.style.display = "none";
         return;
       }
-      const totalSize = selectedFiles.reduce((sum, f) => sum + (f.size || 0), 0);
-      selectedBadge.style.display = "inline-flex";
-      selectedBadge.textContent =
-        selectedFiles.length === 1
-          ? `${selectedFiles[0].name} (${formatFileSize(totalSize)})`
-          : `تم اختيار ${selectedFiles.length} ملفات (${formatFileSize(totalSize)})`;
+
       uploadBtn.disabled = false;
+      uploadBtnText.textContent =
+        selectedFiles.length === 1 ? "رفع الملف الآن" : `رفع ${selectedFiles.length} ملفات`;
       clearBtn.style.display = "inline-flex";
-      setAlert("");
+
+      selectedFiles.forEach((file, idx) => {
+        const row = document.createElement("div");
+        row.className = "sv-queue-item";
+
+        const thumb = document.createElement("div");
+        thumb.className = "sv-queue-thumb";
+        const ext = getFileExtension(file.name);
+        if (isImageExtension(ext)) {
+          const objUrl = URL.createObjectURL(file);
+          previewUrls.push(objUrl);
+          const img = document.createElement("img");
+          img.src = objUrl;
+          img.alt = "";
+          thumb.appendChild(img);
+        } else {
+          thumb.textContent = ext.toUpperCase();
+        }
+
+        const info = document.createElement("div");
+        info.className = "sv-queue-info";
+        info.innerHTML = `
+          <div class="sv-queue-name"></div>
+          <div class="sv-queue-size">${formatFileSize(file.size)} • ${ext.toUpperCase()}</div>
+        `;
+        info.querySelector(".sv-queue-name").textContent = file.name;
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "sv-btn sv-btn-danger sv-btn-sm";
+        rmBtn.textContent = "إزالة";
+        rmBtn.addEventListener("click", () => {
+          selectedFiles.splice(idx, 1);
+          renderQueue();
+        });
+
+        row.appendChild(thumb);
+        row.appendChild(info);
+        row.appendChild(rmBtn);
+        uploadQueueEl.appendChild(row);
+      });
     }
 
-    function selectFiles(fileList) {
-      selectedFiles = Array.from(fileList || []);
-      updateSelectedUI();
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList || []);
+      if (!incoming.length) return;
+      selectedFiles = [...selectedFiles, ...incoming];
+      setAlert("");
+      renderQueue();
     }
 
     dropzone.addEventListener("click", () => fileInput.click());
@@ -170,7 +375,10 @@
       }
     });
 
-    fileInput.addEventListener("change", () => selectFiles(fileInput.files));
+    fileInput.addEventListener("change", () => {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    });
 
     ["dragenter", "dragover"].forEach((ev) => {
       dropzone.addEventListener(ev, (e) => {
@@ -187,15 +395,98 @@
     });
 
     dropzone.addEventListener("drop", (e) => {
-      if (e.dataTransfer?.files?.length) {
-        selectFiles(e.dataTransfer.files);
+      if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+    });
+
+    // Paste image from clipboard support
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.files;
+      if (items && items.length) {
+        addFiles(items);
+        showToast("تم التقاط الملف من الحافظة!", "info");
       }
     });
 
     clearBtn.addEventListener("click", () => {
-      fileInput.value = "";
       selectedFiles = [];
-      updateSelectedUI();
+      renderQueue();
+    });
+
+    document.getElementById("close-result-btn").addEventListener("click", () => {
+      resultCard.classList.remove("show");
+    });
+
+    function showUploadedResults(uploadedItems) {
+      resultList.innerHTML = "";
+      if (!uploadedItems.length) return;
+
+      const base = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "")}`;
+      uploadedItems.forEach((item) => {
+        const shareUrl = `${base}file.html?id=${encodeURIComponent(item.id)}&shared=1`;
+        const row = document.createElement("div");
+        row.className = "sv-queue-item";
+        row.style.background = "#ffffff";
+        row.innerHTML = `
+          <div class="sv-queue-info">
+            <div class="sv-queue-name"></div>
+            <div class="sv-queue-size">${formatFileSize(item.size)} • جاهز للمشاركة</div>
+          </div>
+          <div class="sv-row" style="gap:6px;">
+            <button type="button" class="sv-btn sv-btn-soft sv-btn-sm" data-copy-share>نسخ رابط المشاركة</button>
+            <a class="sv-btn sv-btn-sm" href="./file.html?id=${encodeURIComponent(item.id)}">فتح التفاصيل</a>
+          </div>
+        `;
+        row.querySelector(".sv-queue-name").textContent = item.name;
+        row.querySelector("[data-copy-share]").addEventListener("click", async () => {
+          await navigator.clipboard.writeText(shareUrl).catch(() => {});
+          showToast("تم نسخ رابط صفحة المشاركة والعدّاد.", "success");
+        });
+        resultList.appendChild(row);
+      });
+
+      resultCard.classList.add("show");
+    }
+
+    uploadBtn.addEventListener("click", async () => {
+      if (!selectedFiles.length || !currentUser) return;
+
+      uploadBtn.disabled = true;
+      clearBtn.disabled = true;
+      progressBox.style.display = "block";
+      progressBar.style.width = "8%";
+      progressPct.textContent = "8%";
+      setAlert("");
+
+      const uploadedResults = [];
+      const total = selectedFiles.length;
+
+      try {
+        for (let i = 0; i < total; i++) {
+          const file = selectedFiles[i];
+          progressLabel.textContent = `جاري رفع (${i + 1} من ${total}): ${file.name}`;
+          const saved = await uploadUserFile(currentUser, file, { sharePublic: shareToggle.checked });
+          uploadedResults.push(saved);
+
+          const pct = Math.round(((i + 1) / total) * 100);
+          progressBar.style.width = `${pct}%`;
+          progressPct.textContent = `${pct}%`;
+        }
+
+        selectedFiles = [];
+        renderQueue();
+        showUploadedResults(uploadedResults);
+        showToast("تم رفع الملفات بنجاح!", "success");
+      } catch (err) {
+        setAlert("فشل الرفع: " + err.message, "error");
+        showToast("حدث خطأ أثناء الرفع.", "error");
+        uploadBtn.disabled = false;
+      } finally {
+        clearBtn.disabled = false;
+        setTimeout(() => {
+          progressBox.style.display = "none";
+          progressBar.style.width = "0%";
+        }, 700);
+      }
     });
 
     function updateStats(items) {
@@ -210,19 +501,47 @@
       const ext = (item.ext || "").toLowerCase();
       if (currentFilter === "images") return isImageExtension(ext);
       if (currentFilter === "docs") return DOC_EXTS.includes(ext);
-      if (currentFilter === "other") return !isImageExtension(ext) && !DOC_EXTS.includes(ext);
+      if (currentFilter === "media") return MEDIA_EXTS.includes(ext);
+      if (currentFilter === "other") {
+        return !isImageExtension(ext) && !DOC_EXTS.includes(ext) && !MEDIA_EXTS.includes(ext);
+      }
       return true;
     }
 
+    function openLightbox(item) {
+      lightboxItem = item;
+      lbTitle.textContent = item.name || "معاينة الصورة";
+      lbImg.src = item.publicUrl || "";
+      lbDetails.href = `./file.html?id=${encodeURIComponent(item.id)}`;
+      lightbox.classList.add("open");
+    }
+
+    document.getElementById("lb-close").addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+    lbDownload.addEventListener("click", () => {
+      if (lightboxItem) forceDirectDownload(lightboxItem.publicUrl, lightboxItem.name, lbDownload);
+    });
+
     function renderFiles() {
       const q = searchInput.value.trim().toLowerCase();
-      const filtered = allFiles.filter((item) => {
+      const sortBy = sortSelect.value;
+
+      let filtered = allFiles.filter((item) => {
         if (!matchesFilter(item)) return false;
         if (!q) return true;
         return (
           (item.name || "").toLowerCase().includes(q) ||
           (item.ext || "").toLowerCase().includes(q)
         );
+      });
+
+      filtered = [...filtered].sort((a, b) => {
+        if (sortBy === "oldest") return (a.createdAt || 0) - (b.createdAt || 0);
+        if (sortBy === "largest") return (b.size || 0) - (a.size || 0);
+        if (sortBy === "name") return (a.name || "").localeCompare(b.name || "", "ar");
+        return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
       filesGrid.innerHTML = "";
@@ -235,6 +554,8 @@
         filesGrid.appendChild(empty);
         return;
       }
+
+      const base = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "")}`;
 
       for (const item of filtered) {
         const card = document.createElement("article");
@@ -249,17 +570,21 @@
           img.alt = item.name || "";
           img.loading = "lazy";
           media.appendChild(img);
+          media.addEventListener("click", () => openLightbox(item));
         } else {
           const typeBox = document.createElement("div");
-          typeBox.className = "sv-file-type-box";
+          typeBox.className = `sv-file-type-box ${getTypeClass(item.ext)}`;
           typeBox.innerHTML = `
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14 2 14 8 20 8"/>
             </svg>
             <span>${(item.ext || "FILE").toUpperCase()}</span>
           `;
           media.appendChild(typeBox);
+          media.addEventListener("click", () => {
+            window.location.href = `./file.html?id=${encodeURIComponent(item.id)}`;
+          });
         }
 
         const pill = document.createElement("span");
@@ -271,37 +596,46 @@
         const body = document.createElement("div");
         body.className = "sv-file-body";
 
+        const mainInfo = document.createElement("div");
+        mainInfo.className = "sv-file-main-info";
+
         const nameEl = document.createElement("div");
         nameEl.className = "sv-file-name";
         nameEl.title = item.name || "";
         nameEl.textContent = item.name || "ملف";
-        body.appendChild(nameEl);
 
         const metaEl = document.createElement("div");
         metaEl.className = "sv-file-meta";
         metaEl.innerHTML = `<span>${formatFileSize(item.size || 0)}</span><span>${formatDate(item.createdAt)}</span>`;
-        body.appendChild(metaEl);
+
+        mainInfo.appendChild(nameEl);
+        mainInfo.appendChild(metaEl);
+        body.appendChild(mainInfo);
 
         const actions = document.createElement("div");
         actions.className = "sv-file-actions";
 
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "sv-btn sv-btn-soft sv-btn-sm";
-        copyBtn.textContent = "نسخ الرابط";
-        copyBtn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(item.publicUrl || "");
-            showToast("تم نسخ الرابط المباشر.", "success");
-          } catch {
-            showToast("تعذر النسخ التلقائي.", "error");
-          }
-        });
-
         const viewLink = document.createElement("a");
-        viewLink.className = "sv-btn sv-btn-secondary sv-btn-sm";
+        viewLink.className = "sv-btn sv-btn-soft sv-btn-sm";
         viewLink.href = `./file.html?id=${encodeURIComponent(item.id)}`;
         viewLink.textContent = "التفاصيل";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "sv-btn sv-btn-secondary sv-btn-sm";
+        copyBtn.textContent = "مشاركة";
+        copyBtn.addEventListener("click", async () => {
+          const shareUrl = `${base}file.html?id=${encodeURIComponent(item.id)}&shared=1`;
+          await navigator.clipboard.writeText(shareUrl).catch(() => {});
+          showToast("تم نسخ رابط المشاركة.", "success");
+        });
+
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "sv-btn sv-btn-success sv-btn-sm";
+        dlBtn.title = "تحميل مباشر";
+        dlBtn.textContent = "تحميل";
+        dlBtn.addEventListener("click", () => forceDirectDownload(item.publicUrl, item.name, dlBtn));
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -319,8 +653,9 @@
           }
         });
 
-        actions.appendChild(copyBtn);
         actions.appendChild(viewLink);
+        actions.appendChild(copyBtn);
+        actions.appendChild(dlBtn);
         actions.appendChild(delBtn);
         body.appendChild(actions);
 
@@ -330,6 +665,7 @@
     }
 
     searchInput.addEventListener("input", renderFiles);
+    sortSelect.addEventListener("change", renderFiles);
 
     filterGroup.addEventListener("click", (e) => {
       const btn = e.target.closest(".sv-filter-btn");
@@ -340,38 +676,16 @@
       renderFiles();
     });
 
-    uploadBtn.addEventListener("click", async () => {
-      if (!selectedFiles.length || !currentUser) return;
+    viewGridBtn.addEventListener("click", () => {
+      filesGrid.classList.remove("is-list");
+      viewGridBtn.classList.add("active");
+      viewListBtn.classList.remove("active");
+    });
 
-      uploadBtn.disabled = true;
-      clearBtn.disabled = true;
-      progressWrap.style.display = "block";
-      progressBar.style.width = "10%";
-      setAlert(`جاري رفع ${selectedFiles.length} ملف...`, "info");
-
-      let uploaded = 0;
-      try {
-        for (const file of selectedFiles) {
-          await uploadUserFile(currentUser, file, { sharePublic: shareToggle.checked });
-          uploaded += 1;
-          const pct = Math.round((uploaded / selectedFiles.length) * 100);
-          progressBar.style.width = `${pct}%`;
-        }
-        fileInput.value = "";
-        selectedFiles = [];
-        updateSelectedUI();
-        setAlert("تم رفع الملفات بنجاح!", "success");
-        showToast("تم الرفع بنجاح.", "success");
-      } catch (err) {
-        setAlert("فشل الرفع: " + err.message, "error");
-        showToast("فشل الرفع: " + err.message, "error");
-      } finally {
-        clearBtn.disabled = false;
-        setTimeout(() => {
-          progressWrap.style.display = "none";
-          progressBar.style.width = "0%";
-        }, 700);
-      }
+    viewListBtn.addEventListener("click", () => {
+      filesGrid.classList.add("is-list");
+      viewListBtn.classList.add("active");
+      viewGridBtn.classList.remove("active");
     });
 
     mountLayout({
@@ -381,7 +695,7 @@
         if (!user) return;
         currentUser = user;
         document.getElementById("welcome-subtitle").textContent =
-          `مرحباً ${user.displayName || user.email} — ملفاتك محفوظة ومزامنة تلقائياً`;
+          `مرحباً ${user.displayName || user.email} — مركز الرفع الخاص بك جاهز ومزامن لحظياً`;
 
         if (unsubscribeFiles) unsubscribeFiles();
         unsubscribeFiles = watchUserFiles(user.uid, (items) => {

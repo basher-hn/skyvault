@@ -13,19 +13,31 @@
     <div class="sv-page-head">
       <div>
         <h1 class="sv-page-title">تعديل الملف الشخصي</h1>
-        <p class="sv-muted">حدّث اسمك والنبذة التعريفية وصورة الحساب</p>
+        <p class="sv-muted">حدّث اسمك وصورتك والنبذة التعريفية وشاهد المعاينة مباشرة</p>
       </div>
-      <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./profile.html">رجوع</a>
+      <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./profile.html">رجوع للبروفايل</a>
     </div>
 
-    <form id="profile-form" class="sv-card sv-form">
-      <div class="sv-row" style="gap:14px;">
-        <img id="preview-avatar" src="" alt="" style="width:64px; height:64px; border-radius:50%; object-fit:cover; background:#dbeafe; border:2px solid var(--border); display:none;" />
-        <div class="sv-muted" style="font-size:13px;">معاينة الصورة الشخصية الحالية</div>
+    <!-- Live Mini Profile Preview -->
+    <section class="sv-profile-shell" style="margin-bottom:20px;">
+      <div class="sv-profile-cover" style="height:105px;"></div>
+      <div class="sv-profile-body" style="padding-bottom:18px;">
+        <div class="sv-profile-top" style="margin-top:-44px; margin-bottom:10px;">
+          <div class="sv-avatar-wrap" style="width:86px; height:86px;">
+            <img id="preview-avatar" class="sv-avatar-img" src="" alt="" style="width:86px; height:86px; display:none;" />
+            <div id="preview-fallback" class="sv-avatar-fallback" style="width:86px; height:86px; font-size:30px;">U</div>
+          </div>
+          <div class="sv-profile-identity" style="padding-top:44px;">
+            <div id="preview-name" style="font-size:19px; font-weight:800;">اسمك هنا</div>
+            <div id="preview-bio" class="sv-muted" style="font-size:13.5px;">نبذتك التعريفية ستظهر هنا...</div>
+          </div>
+        </div>
       </div>
+    </section>
 
+    <form id="profile-form" class="sv-card sv-form">
       <div class="sv-field">
-        <label for="name-input">الاسم</label>
+        <label for="name-input">الاسم الكامل</label>
         <input id="name-input" class="sv-input" type="text" maxlength="80" placeholder="اكتب اسمك" required />
       </div>
 
@@ -35,7 +47,12 @@
       </div>
 
       <div class="sv-field">
-        <label for="photo-input">رابط الصورة الشخصية (اختياري، يبدأ بـ https://)</label>
+        <label for="photo-input">الصورة الشخصية (ارفع من الهاتف أو الصق رابط https://)</label>
+        <div class="sv-row" style="gap:8px;">
+          <input id="avatar-file" type="file" accept="image/*" hidden />
+          <button id="upload-avatar-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button">اختيار صورة من الهاتف</button>
+          <span id="avatar-upload-note" class="sv-muted" style="font-size:12.5px;">حد أقصى 5 MB</span>
+        </div>
         <input id="photo-input" class="sv-input" type="url" maxlength="500" placeholder="https://..." dir="ltr" />
       </div>
 
@@ -49,14 +66,27 @@
   </main>
 
   <script type="module">
-    import { getUserProfile, saveUserProfile } from "./app.js";
+    import {
+      SUPABASE_CONFIG,
+      supabase,
+      getUserProfile,
+      saveUserProfile,
+      sanitizeFilename
+    } from "./app.js";
     import { mountLayout, showToast } from "./layout.js";
 
     const nameInput = document.getElementById("name-input");
     const bioInput = document.getElementById("bio-input");
     const bioCount = document.getElementById("bio-count");
     const photoInput = document.getElementById("photo-input");
+    const avatarFile = document.getElementById("avatar-file");
+    const uploadAvatarBtn = document.getElementById("upload-avatar-btn");
+    const avatarUploadNote = document.getElementById("avatar-upload-note");
+
     const previewAvatar = document.getElementById("preview-avatar");
+    const previewFallback = document.getElementById("preview-fallback");
+    const previewName = document.getElementById("preview-name");
+    const previewBio = document.getElementById("preview-bio");
     const saveBtn = document.getElementById("save-btn");
     const statusAlert = document.getElementById("status-alert");
 
@@ -72,22 +102,64 @@
       statusAlert.textContent = msg;
     }
 
-    function updateBioCount() {
-      bioCount.textContent = `(${bioInput.value.length}/200)`;
-    }
-
-    function updateAvatarPreview() {
+    function updatePreview() {
+      const n = nameInput.value.trim() || "اسمك هنا";
+      const b = bioInput.value.trim() || "نبذتك التعريفية ستظهر هنا...";
       const url = photoInput.value.trim();
+
+      previewName.textContent = n;
+      previewBio.textContent = b;
+      bioCount.textContent = `(${bioInput.value.length}/200)`;
+
       if (url.startsWith("https://")) {
         previewAvatar.src = url;
         previewAvatar.style.display = "block";
+        previewFallback.style.display = "none";
       } else {
+        previewFallback.textContent = n.charAt(0).toUpperCase();
+        previewFallback.style.display = "grid";
         previewAvatar.style.display = "none";
       }
     }
 
-    bioInput.addEventListener("input", updateBioCount);
-    photoInput.addEventListener("input", updateAvatarPreview);
+    nameInput.addEventListener("input", updatePreview);
+    bioInput.addEventListener("input", updatePreview);
+    photoInput.addEventListener("input", updatePreview);
+
+    uploadAvatarBtn.addEventListener("click", () => avatarFile.click());
+    avatarFile.addEventListener("change", async () => {
+      const file = avatarFile.files?.[0];
+      if (!file || !currentUser) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("حجم الصورة الشخصية يجب أن يكون أقل من 5 MB.", "error");
+        return;
+      }
+
+      uploadAvatarBtn.disabled = true;
+      avatarUploadNote.textContent = "جاري رفع الصورة...";
+      try {
+        const path = `${currentUser.uid}/avatar_${Date.now()}_${sanitizeFilename(file.name)}`.slice(0, 300);
+        const { error } = await supabase.storage
+          .from(SUPABASE_CONFIG.bucketName)
+          .upload(path, file, { upsert: false });
+        if (error) throw error;
+
+        const { data } = supabase.storage
+          .from(SUPABASE_CONFIG.bucketName)
+          .getPublicUrl(path);
+
+        photoInput.value = data?.publicUrl || "";
+        updatePreview();
+        avatarUploadNote.textContent = "تم رفع الصورة — اضغط حفظ التعديلات.";
+        showToast("تم رفع الصورة الشخصية بنجاح!", "success");
+      } catch (err) {
+        avatarUploadNote.textContent = "فشل رفع الصورة.";
+        showToast("فشل رفع الصورة: " + err.message, "error");
+      } finally {
+        uploadAvatarBtn.disabled = false;
+        avatarFile.value = "";
+      }
+    });
 
     mountLayout({
       activePage: "profile",
@@ -99,8 +171,7 @@
         nameInput.value = data.name || user.displayName || "";
         bioInput.value = data.bio || "";
         photoInput.value = data.photoURL || user.photoURL || "";
-        updateBioCount();
-        updateAvatarPreview();
+        updatePreview();
       }
     });
 
