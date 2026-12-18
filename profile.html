@@ -1,1 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyVault — الملف الشخصي</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 22px; display: grid; gap: 14px; }
+    .head { display: flex; gap: 14px; align-items: center; }
+    img.avatar { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; background: #1e2b4a; }
+    .muted { color: #9fb0cc; font-size: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    a.btn {
+      border-radius: 9px; padding: 10px 14px; font-weight: 600;
+      color: #fff; background: #2563eb; text-decoration: none; font-size: 14px;
+    }
+    a.btn.secondary { background: #263554; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <img id="avatar" class="avatar" src="" alt="" />
+        <div>
+          <h2 id="name" style="margin:0 0 4px;">جاري التحميل...</h2>
+          <div id="email" class="muted"></div>
+        </div>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:4px;">النبذة التعريفية</div>
+        <div id="bio">لا توجد نبذة بعد.</div>
+      </div>
+      <div class="row">
+        <a class="btn" href="./edit-profile.html">تعديل الملف الشخصي</a>
+        <a class="btn secondary" href="./my-files.html">ملفاتي</a>
+      </div>
+    </div>
+  </div>
 
+  <script type="module">
+    import { FIREBASE_CONFIG } from "./config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "./index.html";
+        return;
+      }
+      const snap = await get(ref(db, `users/${user.uid}`));
+      const data = snap.exists() ? snap.val() : {};
+      document.getElementById("name").textContent = data.name || user.displayName || "User";
+      document.getElementById("email").textContent = data.email || user.email || "";
+      document.getElementById("bio").textContent = data.bio || "لا توجد نبذة بعد.";
+      const avatar = document.getElementById("avatar");
+      if (data.photoURL || user.photoURL) avatar.src = data.photoURL || user.photoURL;
+    });
+  </script>
+</body>
+</html>
