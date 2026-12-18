@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
   <title>SkyVault — شروط الاستخدام</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,44 +25,23 @@
       </div>
       <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./index.html">الرئيسية</a>
     </div>
-
     <article class="sv-card sv-form">
-      <section>
-        <h2 style="font-size:18px; margin-bottom:6px;">1. قبول الشروط</h2>
-        <p class="sv-muted">باستخدامك لمنصة SkyVault أو تسجيل الدخول عبر حساب Google، فإنك توافق على الالتزام بهذه الشروط.</p>
-      </section>
-
-      <section>
-        <h2 style="font-size:18px; margin-bottom:6px;">2. رفع الملفات والمشاركة</h2>
-        <p id="size-limit" class="sv-muted">يُمنع رفع أي محتوى مخالف للقانون أو ينتهك حقوق الملكية أو ملفات تنفيذية وبرمجية ضارة، ويجب ألا يتجاوز حجم الملف الحد المسموح.</p>
-      </section>
-
-      <section>
-        <h2 style="font-size:18px; margin-bottom:6px;">3. التخزين والمسؤولية</h2>
-        <p class="sv-muted">تُحفظ بيانات الحساب عبر Firebase وتُخزّن الملفات في التخزين السحابي المعتمد. أنت مسؤول عن إدارة ملفاتك وروابط المشاركة العامة الخاصة بك.</p>
-      </section>
-
-      <section>
-        <h2 style="font-size:18px; margin-bottom:6px;">4. الإشراف والحذف</h2>
-        <p class="sv-muted">تحتفظ الإدارة بحق إزالة الملفات المخالفة أو المبلّغ عنها لحماية المنصة ومستخدميها.</p>
-      </section>
-
+      <section><h2 style="font-size:18px; margin-bottom:6px;">1. قبول الشروط</h2><p class="sv-muted">باستخدامك لمنصة SkyVault أو تسجيل الدخول عبر حساب Google، فإنك توافق على الالتزام بهذه الشروط.</p></section>
+      <section><h2 style="font-size:18px; margin-bottom:6px;">2. رفع الملفات والمشاركة</h2><p id="size-limit" class="sv-muted">يُمنع رفع أي محتوى مخالف للقانون أو ينتهك حقوق الملكية أو ملفات تنفيذية وبرمجية ضارة، ويجب ألا يتجاوز حجم الملف الحد المسموح.</p></section>
+      <section><h2 style="font-size:18px; margin-bottom:6px;">3. التخزين والمسؤولية</h2><p class="sv-muted">تُحفظ بيانات الحساب عبر Firebase وتُخزّن الملفات في التخزين السحابي المعتمد. أنت مسؤول عن إدارة ملفاتك وروابط المشاركة العامة الخاصة بك.</p></section>
+      <section><h2 style="font-size:18px; margin-bottom:6px;">4. الإشراف والحذف</h2><p class="sv-muted">تحتفظ الإدارة بحق إزالة الملفات المخالفة أو المبلّغ عنها لحماية المنصة ومستخدميها.</p></section>
       <div class="sv-row" style="padding-top:6px;">
         <a class="sv-btn sv-btn-soft sv-btn-sm" href="./privacy.html">سياسة الخصوصية</a>
         <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./contact.html">تواصل معنا</a>
       </div>
     </article>
   </main>
-
   <script type="module">
     import { SITE_CONFIG } from "./app.js";
     import { mountLayout } from "./layout.js";
-
     mountLayout({ activePage: "", requireAuth: false });
-
     document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — شروط الاستخدام`;
-    document.getElementById("size-limit").textContent =
-      `يُمنع رفع أي محتوى مخالف للقانون أو ينتهك حقوق الملكية أو ملفات تنفيذية ضارة، ويجب ألا يتجاوز حجم الملف الحد المسموح (${SITE_CONFIG.maxFileSizeMB || 50} MB).`;
+    document.getElementById("size-limit").textContent = `يُمنع رفع أي محتوى مخالف للقانون أو ينتهك حقوق الملكية أو ملفات تنفيذية ضارة، ويجب ألا يتجاوز حجم الملف الحد المسموح (${SITE_CONFIG.maxFileSizeMB || 50} MB).`;
   </script>
 </body>
 </html>

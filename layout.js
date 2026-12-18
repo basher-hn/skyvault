@@ -27,7 +27,7 @@ export function initTheme() {
 function updateMetaThemeColor(theme) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", theme === "dark" ? "#0f172a" : "#2563eb");
+    meta.setAttribute("content", theme === "dark" ? "#0b1120" : "#2563eb");
   }
 }
 
@@ -65,14 +65,15 @@ export function showToast(message, type = "info") {
     el.style.transform = "translateY(8px)";
     el.style.transition = "opacity 0.22s ease, transform 0.22s ease";
     setTimeout(() => el.remove(), 240);
-  }, 3400);
+  }, 3200);
 }
 
 export function mountLayout({
   activePage = "",
   requireAuth = false,
   requireAdmin = false,
-  onAuth = null
+  onAuth = null,
+  onFabClick = null
 } = {}) {
   initTheme();
   registerServiceWorker();
@@ -165,10 +166,58 @@ export function mountLayout({
     </div>
   `;
   footer.querySelector("[data-sv-copy]").textContent =
-    `© ${new Date().getFullYear()} ${siteName} — سحابة خاصة ورفع ملفات سريع`;
+    `© ${new Date().getFullYear()} ${siteName} — سحابة خاصة ورفع ملفات فائق السرعة`;
+
+  // شريط التنقل السفلي الفخم للجوال (Native App Feel)
+  const bottomNav = document.createElement("nav");
+  bottomNav.className = "sv-bottom-nav";
+  bottomNav.setAttribute("aria-label", "التنقل السريع للهاتف");
+  bottomNav.innerHTML = `
+    <a href="./index.html" class="sv-bn-item ${activePage === "index" ? "active" : ""}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>الرئيسية</span>
+    </a>
+
+    <a href="./my-files.html" class="sv-bn-item ${activePage === "my-files" ? "active" : ""}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+      </svg>
+      <span>ملفاتي</span>
+    </a>
+
+    <button type="button" class="sv-bn-fab" data-sv-fab aria-label="رفع ملف جديد" title="رفع ملف">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </button>
+
+    <a href="./profile.html" class="sv-bn-item ${activePage === "profile" ? "active" : ""}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>حسابي</span>
+    </a>
+
+    <a href="./admin.html" class="sv-bn-item ${activePage === "admin" ? "active" : ""}" data-bn-admin style="display:none;">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span>الإدارة</span>
+    </a>
+
+    <a href="./contact.html" class="sv-bn-item ${activePage === "contact" ? "active" : ""}" data-bn-contact>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>تواصل</span>
+    </a>
+  `;
 
   document.body.prepend(header);
   document.body.appendChild(footer);
+  document.body.appendChild(bottomNav);
 
   const mobileMenu = header.querySelector("[data-sv-mobile-menu]");
   const menuBtn = header.querySelector("[data-sv-menu-toggle]");
@@ -184,7 +233,6 @@ export function mountLayout({
     menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
   });
 
-  // إغلاق القائمة عند الضغط خارج الهيدر أو زر Escape
   document.addEventListener("click", (e) => {
     if (mobileMenu.classList.contains("open") && !header.contains(e.target)) {
       closeMenu();
@@ -197,6 +245,14 @@ export function mountLayout({
 
   header.querySelector("[data-sv-theme-toggle]").addEventListener("click", () => {
     toggleTheme();
+  });
+
+  bottomNav.querySelector("[data-sv-fab]").addEventListener("click", () => {
+    if (typeof onFabClick === "function") {
+      onFabClick();
+    } else {
+      window.location.href = "./my-files.html?upload=1";
+    }
   });
 
   const handleLogout = async () => {
@@ -239,6 +295,8 @@ export function mountLayout({
     const loginMob = header.querySelector("[data-sv-login-mobile]");
     const logoutDesk = header.querySelector("[data-sv-logout]");
     const logoutMob = header.querySelector("[data-sv-logout-mobile]");
+    const bnAdmin = bottomNav.querySelector("[data-bn-admin]");
+    const bnContact = bottomNav.querySelector("[data-bn-contact]");
 
     if (!user) {
       authLinks.forEach((el) => (el.style.display = "none"));
@@ -249,6 +307,8 @@ export function mountLayout({
       logoutMob.style.display = "none";
       loginBtn.style.display = "inline-flex";
       loginMob.style.display = "inline-flex";
+      bnAdmin.style.display = "none";
+      bnContact.style.display = "flex";
 
       if (requireAuth || requireAdmin) {
         window.location.href = "./auth.html";
@@ -267,8 +327,9 @@ export function mountLayout({
     logoutMob.style.display = "inline-flex";
     userChip.style.display = "inline-flex";
     mobileUser.style.display = "flex";
+    bnAdmin.style.display = admin ? "flex" : "none";
+    bnContact.style.display = admin ? "none" : "flex";
 
-    // عرض فوري من الكاش المحلي إن وجد لمنع الوميض ثم تحديث حي من قاعدة البيانات
     const cached = getCachedProfile();
     const initialProfile = cached && cached.uid === user.uid ? cached : null;
     paintUserIdentity(user, initialProfile);

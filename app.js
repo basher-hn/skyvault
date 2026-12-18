@@ -37,14 +37,28 @@ export const firebaseApp = getApps().length ? getApp() : initializeApp(FIREBASE_
 export const auth = getAuth(firebaseApp);
 export const db = getDatabase(firebaseApp);
 export const fbStorage = getStorage(firebaseApp);
-export const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+
+export const supabase = SITE_CONFIG.supabaseFirebaseAuth
+  ? createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+      accessToken: async () => {
+        try {
+          return (await auth.currentUser?.getIdToken()) ?? null;
+        } catch {
+          return null;
+        }
+      }
+    })
+  : createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
-// أزلنا SVG من صور المعاينة المباشرة لمنع ثغرات XSS عبر ملفات SVG الخبيثة
 export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"];
+export const VIDEO_EXTENSIONS = ["mp4", "webm", "mov", "mkv", "avi", "m4v", "3gp"];
+export const AUDIO_EXTENSIONS = ["mp3", "wav", "ogg", "m4a", "aac", "flac", "opus"];
+export const DOC_EXTENSIONS = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md", "rtf"];
+export const APP_EXTENSIONS = ["apk", "xapk", "zip", "rar", "7z", "tar", "gz", "iso"];
 
-// قائمة الصيغ التنفيذية والخطرة الممنوعة من الرفع
 export const BLOCKED_EXTENSIONS = [
   "html", "htm", "xhtml", "svg", "svgz",
   "js", "mjs", "cjs", "jsx", "ts", "tsx",
@@ -109,9 +123,26 @@ export function isImageExtension(ext = "") {
   return IMAGE_EXTENSIONS.includes(String(ext || "").toLowerCase());
 }
 
+export function isVideoExtension(ext = "") {
+  return VIDEO_EXTENSIONS.includes(String(ext || "").toLowerCase());
+}
+
+export function isAudioExtension(ext = "") {
+  return AUDIO_EXTENSIONS.includes(String(ext || "").toLowerCase());
+}
+
+export function getFileCategory(ext = "") {
+  const e = String(ext || "").toLowerCase();
+  if (IMAGE_EXTENSIONS.includes(e)) return "images";
+  if (VIDEO_EXTENSIONS.includes(e)) return "video";
+  if (AUDIO_EXTENSIONS.includes(e)) return "audio";
+  if (DOC_EXTENSIONS.includes(e)) return "docs";
+  if (APP_EXTENSIONS.includes(e)) return "apps";
+  return "other";
+}
+
 export function isBlockedFile(filename = "") {
-  const ext = getFileExtension(filename);
-  return BLOCKED_EXTENSIONS.includes(ext);
+  return BLOCKED_EXTENSIONS.includes(getFileExtension(filename));
 }
 
 export function validateFileForUpload(file) {
@@ -168,9 +199,7 @@ export async function completeGoogleRedirectIfAny() {
       await syncUserProfile(res.user);
       return res.user;
     }
-  } catch {
-    // تجاهل في حال عدم وجود عملية Redirect معلّقة
-  }
+  } catch {}
   return null;
 }
 
@@ -205,6 +234,33 @@ function cacheProfile(uid, profile) {
       })
     );
   } catch {}
+}
+
+// المفضلة (محلية سريعة بدون أي تعديل على قواعد Firebase)
+export function getFavoriteIds(uid) {
+  if (!uid) return new Set();
+  try {
+    const raw = localStorage.getItem(`sv_favs_${uid}`);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function toggleFavoriteId(uid, fileId) {
+  const setObj = getFavoriteIds(uid);
+  let added = false;
+  if (setObj.has(fileId)) {
+    setObj.delete(fileId);
+  } else {
+    setObj.add(fileId);
+    added = true;
+  }
+  try {
+    localStorage.setItem(`sv_favs_${uid}`, JSON.stringify([...setObj]));
+  } catch {}
+  return { added, set: setObj };
 }
 
 export async function getUserProfile(uid) {
@@ -274,9 +330,23 @@ function encodeStoragePath(path) {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
-// رفع حقيقي مع شريط تقدم فعلي (0% -> 100%) عبر XHR مع خطة بديلة عبر SDK
-function uploadToSupabaseWithProgress(storagePath, file, onProgress) {
+// رفع حي حقيقي إلى Supabase مع دعم الإلغاء الفوري (AbortSignal)
+async function uploadToSupabaseWithProgress(storagePath, file, onProgress, signal) {
+  let bearerToken = SUPABASE_CONFIG.anonKey;
+  if (SITE_CONFIG.supabaseFirebaseAuth) {
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) throw new Error("انتهت جلسة الدخول — أعد تسجيل الدخول.");
+    bearerToken = idToken;
+  }
+
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      const err = new Error("تم إلغاء الرفع.");
+      err.code = "UPLOAD_ABORTED";
+      reject(err);
+      return;
+    }
+
     const endpoint = `${SUPABASE_CONFIG.url.replace(/\/$/, "")}/storage/v1/object/${encodeURIComponent(
       SUPABASE_CONFIG.bucketName
     )}/${encodeStoragePath(storagePath)}`;
@@ -284,9 +354,16 @@ function uploadToSupabaseWithProgress(storagePath, file, onProgress) {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", endpoint, true);
     xhr.setRequestHeader("apikey", SUPABASE_CONFIG.anonKey);
-    xhr.setRequestHeader("Authorization", `Bearer ${SUPABASE_CONFIG.anonKey}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${bearerToken}`);
     xhr.setRequestHeader("x-upsert", "false");
     xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+    const onAbort = () => xhr.abort();
+    if (signal) signal.addEventListener("abort", onAbort, { once: true });
+
+    const cleanup = () => {
+      if (signal) signal.removeEventListener("abort", onAbort);
+    };
 
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable && typeof onProgress === "function") {
@@ -295,7 +372,15 @@ function uploadToSupabaseWithProgress(storagePath, file, onProgress) {
       }
     };
 
+    xhr.onabort = () => {
+      cleanup();
+      const err = new Error("تم إلغاء الرفع.");
+      err.code = "UPLOAD_ABORTED";
+      reject(err);
+    };
+
     xhr.onload = () => {
+      cleanup();
       if (xhr.status >= 200 && xhr.status < 300) {
         if (typeof onProgress === "function") onProgress(100, file.size, file.size);
         const { data } = supabase.storage
@@ -312,17 +397,23 @@ function uploadToSupabaseWithProgress(storagePath, file, onProgress) {
       }
     };
 
-    xhr.onerror = () => reject(new Error("تعذر الاتصال بخادم التخزين."));
+    xhr.onerror = () => {
+      cleanup();
+      reject(new Error("تعذر الاتصال بخادم التخزين."));
+    };
     xhr.send(file);
   });
 }
 
-function uploadToFirebaseWithProgress(storagePath, file, onProgress) {
+function uploadToFirebaseWithProgress(storagePath, file, onProgress, signal) {
   return new Promise((resolve, reject) => {
     const sRef = storageRef(fbStorage, storagePath);
     const task = uploadBytesResumable(sRef, file, {
       contentType: file.type || "application/octet-stream"
     });
+
+    const onAbort = () => task.cancel();
+    if (signal) signal.addEventListener("abort", onAbort, { once: true });
 
     task.on(
       "state_changed",
@@ -332,8 +423,18 @@ function uploadToFirebaseWithProgress(storagePath, file, onProgress) {
           onProgress(pct, snap.bytesTransferred, snap.totalBytes);
         }
       },
-      (err) => reject(err),
+      (err) => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        if (err?.code === "storage/canceled") {
+          const ab = new Error("تم إلغاء الرفع.");
+          ab.code = "UPLOAD_ABORTED";
+          reject(ab);
+        } else {
+          reject(err);
+        }
+      },
       async () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
         try {
           if (typeof onProgress === "function") onProgress(100, file.size, file.size);
           const publicUrl = await getDownloadURL(task.snapshot.ref);
@@ -346,15 +447,15 @@ function uploadToFirebaseWithProgress(storagePath, file, onProgress) {
   });
 }
 
-async function uploadBlobToActiveProvider(storagePath, file, onProgress) {
+async function uploadBlobToActiveProvider(storagePath, file, onProgress, signal) {
   const provider = (SITE_CONFIG.storageProvider || "supabase").toLowerCase();
   if (provider === "firebase") {
-    return uploadToFirebaseWithProgress(storagePath, file, onProgress);
+    return uploadToFirebaseWithProgress(storagePath, file, onProgress, signal);
   }
   try {
-    return await uploadToSupabaseWithProgress(storagePath, file, onProgress);
+    return await uploadToSupabaseWithProgress(storagePath, file, onProgress, signal);
   } catch (xhrErr) {
-    // خطة بديلة عبر Supabase JS SDK في حال وجود قيد شبكة على XHR
+    if (xhrErr?.code === "UPLOAD_ABORTED" || signal?.aborted) throw xhrErr;
     const { error } = await supabase.storage
       .from(SUPABASE_CONFIG.bucketName)
       .upload(storagePath, file, { upsert: false });
@@ -402,7 +503,7 @@ export function watchUserFiles(uid, onChange, onError) {
 export async function uploadUserFile(
   user,
   file,
-  { sharePublic = true, onProgress = null, ownerName = null } = {}
+  { sharePublic = true, onProgress = null, ownerName = null, signal = null } = {}
 ) {
   if (!user || !file) {
     throw new Error("المستخدم أو الملف غير متوفر.");
@@ -422,7 +523,7 @@ export async function uploadUserFile(
   const createdAt = Date.now();
   const mimeType = (file.type || "application/octet-stream").slice(0, 120);
 
-  const { publicUrl, provider } = await uploadBlobToActiveProvider(storagePath, file, onProgress);
+  const { publicUrl, provider } = await uploadBlobToActiveProvider(storagePath, file, onProgress, signal);
 
   const isPublic = Boolean(SITE_CONFIG.allowPublicShareLinks && sharePublic);
   const payload = {
@@ -480,7 +581,6 @@ export async function toggleFilePublicShare(uid, fileId, record, makePublic) {
 export async function deleteUserFile(uid, fileId, record) {
   if (!fileId) throw new Error("معرّف الملف غير موجود.");
 
-  // الخطوة 1: حذف السجلات من Firebase أولاً حتى تتحقق قواعد الأمان من صلاحية المالك/الأدمن قبل لمس التخزين
   const dbErrors = [];
   if (uid) {
     try {
@@ -496,11 +596,9 @@ export async function deleteUserFile(uid, fileId, record) {
   }
 
   if (dbErrors.length && uid) {
-    // إذا فشل حذف سجل المالك نفسه بسبب الصلاحيات، نوقف العملية ولا نمسح التخزين
     throw dbErrors[0];
   }
 
-  // الخطوة 2: حذف الملف الفعلي من التخزين السحابي
   if (record?.storagePath) {
     const provider = (record.storageProvider || SITE_CONFIG.storageProvider || "supabase").toLowerCase();
     if (provider === "firebase") {
@@ -549,7 +647,6 @@ export async function getFileDetails(fileId, user, preferShared = false) {
     };
   }
 
-  // إذا دخل المالك برابط ?shared=1 وكان الملف خاصاً به، نسمح له بمعاينته
   if (preferShared && user) {
     const ownSnap = await get(ref(db, `userFiles/${user.uid}/${fileId}`)).catch(() => null);
     if (ownSnap?.exists()) {
@@ -602,7 +699,6 @@ export async function triggerSmartDownload(fileObj, { onProgress = null, onStatu
   const serverUrl = buildDownloadUrl(fileObj.publicUrl, fileName, fileObj.storageProvider);
   const isVeryLarge = (fileObj.size || 0) > 45 * 1024 * 1024;
 
-  // للملفات الكبيرة (> 45 MB) نستخدم التحميل المباشر من الخادم لتجنب امتلاء ذاكرة الجوال
   if (isVeryLarge) {
     if (onProgress) onProgress(100);
     if (onStatus) onStatus("بدأ التحميل المباشر عبر المتصفح...");

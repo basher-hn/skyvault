@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
   <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — تعديل الملف الشخصي</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -55,7 +55,7 @@
       </div>
 
       <div class="sv-field">
-        <label for="photo-input">الصورة الشخصية (ارفع من الهاتف أو الصق رابط https://)</label>
+        <label for="photo-input">الصورة الشخصية (ارفع من الجهاز أو الصق رابط https://)</label>
         <div class="sv-row" style="gap:8px;">
           <input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
           <button id="upload-avatar-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button">اختيار صورة من الجهاز</button>
@@ -156,11 +156,10 @@
         showToast("حجم الصورة الشخصية يجب أن يكون أقل من 5 MB.", "error");
         return;
       }
-
       if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
       pendingAvatarFile = file;
       localPreviewUrl = URL.createObjectURL(file);
-      avatarUploadNote.textContent = `تم اختيار: ${file.name} — اضغط حفظ التعديلات للرفع`;
+      avatarUploadNote.textContent = `تم اختيار: ${file.name} — اضغط حفظ التعديلات`;
       updatePreview();
     });
 
@@ -181,14 +180,11 @@
     document.getElementById("profile-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-
       saveBtn.disabled = true;
       uploadAvatarBtn.disabled = true;
       setAlert("جاري حفظ التعديلات...", "info");
-
       try {
         let finalPhotoUrl = photoInput.value.trim();
-
         if (pendingAvatarFile) {
           setAlert("جاري رفع الصورة الشخصية الجديدة...", "info");
           const uploaded = await uploadAvatarImage(currentUser, pendingAvatarFile);
@@ -201,18 +197,14 @@
           }
           avatarUploadNote.textContent = "تم رفع الصورة وحفظها بنجاح.";
         }
-
         await saveUserProfile(currentUser, {
           name: nameInput.value,
           bio: bioInput.value,
           photoURL: finalPhotoUrl
         });
-
         setAlert("تم حفظ التعديلات ومزامنتها في كل الصفحات.", "success");
         showToast("تم تحديث ملفك الشخصي بنجاح!", "success");
-        setTimeout(() => {
-          window.location.href = "./profile.html";
-        }, 700);
+        setTimeout(() => { window.location.href = "./profile.html"; }, 700);
       } catch (err) {
         setAlert("فشل الحفظ: " + err.message, "error");
         showToast("فشل حفظ التعديلات.", "error");

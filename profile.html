@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
   <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — الملف الشخصي</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -137,11 +137,11 @@
       formatFileSize,
       formatDate,
       isImageExtension,
+      getFileCategory,
       applyAvatarWithFallback
     } from "./app.js";
     import { mountLayout } from "./layout.js";
 
-    const DOC_EXTS = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "md"];
     let unsub = null;
 
     function renderRecent(items) {
@@ -159,8 +159,9 @@
       }
 
       for (const item of recent) {
+        const isPub = item.isPublic !== false;
         const card = document.createElement("a");
-        card.href = `./file.html?id=${encodeURIComponent(item.id)}`;
+        card.href = `./file.html?id=${encodeURIComponent(item.id)}${isPub ? "&shared=1" : ""}`;
         card.className = "sv-file-card";
         card.style.color = "inherit";
 
@@ -211,7 +212,6 @@
       requireAuth: true,
       onAuth: async (user, meta = {}) => {
         if (!user) return;
-
         const data = meta.profile || (await getUserProfile(user.uid)) || {};
         const displayName = data.name || user.displayName || "مستخدم SkyVault";
         document.getElementById("name").textContent = displayName;
@@ -238,47 +238,32 @@
         unsub = watchUserFiles(
           user.uid,
           (items) => {
-            let totalBytes = 0;
-            let imgBytes = 0;
-            let docBytes = 0;
-            let otherBytes = 0;
-            let imgCount = 0;
-
+            let totalBytes = 0, imgBytes = 0, docBytes = 0, otherBytes = 0, imgCount = 0;
             for (const f of items) {
               const sz = f.size || 0;
-              const ext = (f.ext || "").toLowerCase();
+              const cat = getFileCategory(f.ext);
               totalBytes += sz;
-              if (isImageExtension(ext)) {
-                imgBytes += sz;
-                imgCount += 1;
-              } else if (DOC_EXTS.includes(ext)) {
-                docBytes += sz;
-              } else {
-                otherBytes += sz;
-              }
+              if (cat === "images") { imgBytes += sz; imgCount += 1; }
+              else if (cat === "docs") docBytes += sz;
+              else otherBytes += sz;
             }
-
             document.getElementById("p-files").textContent = items.length;
             document.getElementById("p-images").textContent = imgCount;
             document.getElementById("p-size").textContent = formatFileSize(totalBytes);
             document.getElementById("p-last-upload").textContent = items.length
               ? `آخر رفع: ${formatDate(items[0].createdAt)}`
               : "آخر رفع: —";
-
             const denom = totalBytes || 1;
             document.getElementById("seg-img").style.width = `${(imgBytes / denom) * 100}%`;
             document.getElementById("seg-doc").style.width = `${(docBytes / denom) * 100}%`;
             document.getElementById("seg-other").style.width = `${(otherBytes / denom) * 100}%`;
-
             document.getElementById("leg-img").textContent = formatFileSize(imgBytes);
             document.getElementById("leg-doc").textContent = formatFileSize(docBytes);
             document.getElementById("leg-other").textContent = formatFileSize(otherBytes);
-
             renderRecent(items);
           },
           () => {
-            const grid = document.getElementById("recent-grid");
-            grid.innerHTML = '<div class="sv-empty" style="padding:28px;">تعذر جلب الملفات.</div>';
+            document.getElementById("recent-grid").innerHTML = '<div class="sv-empty" style="padding:28px;">تعذر جلب الملفات.</div>';
           }
         );
       }

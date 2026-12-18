@@ -1,13 +1,13 @@
 {
-  "name": "SkyVault — سحابة خاصة واستضافة ملفات وصور",
+  "name": "SkyVault — سحابة فخمة لرفع ومشاركة الملفات",
   "short_name": "SkyVault",
-  "description": "منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة ومتناسقة مع جميع الأجهزة.",
+  "description": "منصة تخزين سحابي ومشاركة ملفات وصور فخمة وسريعة ومتناسقة مع الجوال والتابلت والحاسوب.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6fc",
+  "background_color": "#f1f5fb",
   "theme_color": "#2563eb",
   "orientation": "any",
   "icons": [
