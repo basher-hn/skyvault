@@ -1,1 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyVault — شروط الاستخدام</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" style="display:grid; gap:14px; line-height:1.7;">
+      <div class="row" style="justify-content:space-between;">
+        <h1 id="site-title" style="margin:0; font-size:26px;">SkyVault</h1>
+        <a class="btn secondary" href="./index.html">الرئيسية</a>
+      </div>
+      <p class="muted" style="margin:0;">شروط الاستخدام والسياسات العامة للمنصة</p>
 
+      <section>
+        <h2 style="margin:0 0 6px; font-size:18px;">1. قبول الشروط</h2>
+        <p style="margin:0;">باستخدامك لمنصة SkyVault أو تسجيل الدخول عبر حساب Google، فإنك توافق على الالتزام بهذه الشروط.</p>
+      </section>
+
+      <section>
+        <h2 style="margin:0 0 6px; font-size:18px;">2. رفع الملفات والمشاركة</h2>
+        <p id="size-limit" style="margin:0;">يُمنع رفع أي محتوى مخالف للقانون أو ينتهك حقوق الملكية، ويجب ألا يتجاوز حجم الملف الحد المسموح (100 MB).</p>
+      </section>
+
+      <section>
+        <h2 style="margin:0 0 6px; font-size:18px;">3. التخزين والمسؤولية</h2>
+        <p style="margin:0;">تُحفظ بيانات الحساب عبر Firebase وتُخزّن الملفات في Supabase Storage. أنت مسؤول عن إدارة ملفاتك وروابط المشاركة العامة الخاصة بك.</p>
+      </section>
+
+      <section>
+        <h2 style="margin:0 0 6px; font-size:18px;">4. الإشراف والحذف</h2>
+        <p style="margin:0;">تحتفظ الإدارة بحق إزالة الملفات المخالفة أو المبلّغ عنها لحماية المنصة ومستخدميها.</p>
+      </section>
+
+      <div class="row" style="padding-top:6px;">
+        <a class="btn secondary" href="./privacy.html">سياسة الخصوصية</a>
+        <a class="btn secondary" href="./contact.html">تواصل معنا</a>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { SITE_CONFIG } from "./config.js";
+    document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — شروط الاستخدام`;
+    document.getElementById("size-limit").textContent =
+      `يُمنع رفع أي محتوى مخالف للقانون أو ينتهك حقوق الملكية، ويجب ألا يتجاوز حجم الملف الحد المسموح (${SITE_CONFIG.maxFileSizeMB} MB).`;
+  </script>
+</body>
+</html>
