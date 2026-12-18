@@ -5,6 +5,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -13,6 +15,7 @@ import {
   ref,
   get,
   set,
+  update,
   push,
   remove,
   onValue,
@@ -20,20 +23,50 @@ import {
   orderByChild,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
 
-export { SITE_CONFIG, SUPABASE_CONFIG };
+export { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG };
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
 export const auth = getAuth(firebaseApp);
 export const db = getDatabase(firebaseApp);
+export const fbStorage = getStorage(firebaseApp);
 export const supabase = createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
 
-export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "svg"];
+// أزلنا SVG من صور المعاينة المباشرة لمنع ثغرات XSS عبر ملفات SVG الخبيثة
+export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp"];
+
+// قائمة الصيغ التنفيذية والخطرة الممنوعة من الرفع
+export const BLOCKED_EXTENSIONS = [
+  "html", "htm", "xhtml", "svg", "svgz",
+  "js", "mjs", "cjs", "jsx", "ts", "tsx",
+  "php", "phtml", "asp", "aspx", "jsp",
+  "exe", "msi", "bat", "cmd", "sh", "bash", "ps1", "vbs", "scr", "com", "dll"
+];
 
 export function isAdminEmail(email) {
   const target = (SITE_CONFIG.adminEmail || "").trim().toLowerCase();
   return Boolean(target) && (email || "").trim().toLowerCase() === target;
+}
+
+export function isSafeHttpsUrl(url) {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > 600) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export function formatFileSize(bytes = 0) {
@@ -58,17 +91,42 @@ export function formatDate(timestamp) {
 }
 
 export function getFileExtension(filename = "") {
-  const parts = filename.split(".");
+  const clean = String(filename || "").trim();
+  const parts = clean.split(".");
   const ext = parts.length > 1 ? parts.pop().toLowerCase() : "bin";
   return ext.replace(/[^a-z0-9]/g, "").slice(0, 20) || "bin";
 }
 
 export function sanitizeFilename(name = "file") {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const cleaned = String(name || "file")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/_{2,}/g, "_")
+    .replace(/^\.+/, "");
+  return cleaned.slice(0, 120) || "file";
 }
 
 export function isImageExtension(ext = "") {
-  return IMAGE_EXTENSIONS.includes((ext || "").toLowerCase());
+  return IMAGE_EXTENSIONS.includes(String(ext || "").toLowerCase());
+}
+
+export function isBlockedFile(filename = "") {
+  const ext = getFileExtension(filename);
+  return BLOCKED_EXTENSIONS.includes(ext);
+}
+
+export function validateFileForUpload(file) {
+  if (!file) return "الملف غير صالح.";
+  if (isBlockedFile(file.name)) {
+    const ext = getFileExtension(file.name).toUpperCase();
+    return `عذراً، صيغة (${ext}) محظورة لأسباب أمنية.`;
+  }
+  const maxMB = SITE_CONFIG.maxFileSizeMB || 50;
+  const maxBytes = maxMB * 1024 * 1024;
+  if (file.size <= 0) return "لا يمكن رفع ملف فارغ (0 B).";
+  if (file.size > maxBytes) {
+    return `حجم الملف "${file.name}" يتجاوز الحد المسموح (${maxMB} MB).`;
+  }
+  return null;
 }
 
 export function registerServiceWorker() {
@@ -79,11 +137,47 @@ export function registerServiceWorker() {
   }
 }
 
-export function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+function isInAppBrowser() {
+  const ua = navigator.userAgent || "";
+  return /FBAN|FBAV|Instagram|Telegram|Line|Snapchat|Twitter|MicroMessenger/i.test(ua);
+}
+
+export async function signInWithGoogle() {
+  if (isInAppBrowser()) {
+    await signInWithRedirect(auth, googleProvider);
+    return null;
+  }
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    if (
+      err?.code === "auth/popup-blocked" ||
+      err?.code === "auth/operation-not-supported-in-this-environment"
+    ) {
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function completeGoogleRedirectIfAny() {
+  try {
+    const res = await getRedirectResult(auth);
+    if (res?.user) {
+      await syncUserProfile(res.user);
+      return res.user;
+    }
+  } catch {
+    // تجاهل في حال عدم وجود عملية Redirect معلّقة
+  }
+  return null;
 }
 
 export function signOutUser() {
+  try {
+    localStorage.removeItem("sv_profile_cache");
+  } catch {}
   return signOut(auth);
 }
 
@@ -91,12 +185,38 @@ export function watchAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
+export function getCachedProfile() {
+  try {
+    const raw = localStorage.getItem("sv_profile_cache");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheProfile(uid, profile) {
+  try {
+    localStorage.setItem(
+      "sv_profile_cache",
+      JSON.stringify({
+        uid,
+        name: profile?.name || "",
+        photoURL: profile?.photoURL || ""
+      })
+    );
+  } catch {}
+}
+
 export async function getUserProfile(uid) {
+  if (!uid) return null;
   const snap = await get(ref(db, `users/${uid}`));
-  return snap.exists() ? snap.val() : null;
+  const val = snap.exists() ? snap.val() : null;
+  if (val) cacheProfile(uid, val);
+  return val;
 }
 
 export async function syncUserProfile(user) {
+  if (!user) return null;
   const userRef = ref(db, `users/${user.uid}`);
   const snap = await get(userRef);
   const now = Date.now();
@@ -105,12 +225,7 @@ export async function syncUserProfile(user) {
   const safeName = (prev.name || user.displayName || "User").trim().slice(0, 80) || "User";
   const safeEmail = (user.email || "").trim().slice(0, 120);
   const rawPhoto = prev.photoURL || user.photoURL || "";
-  const safePhoto =
-    typeof rawPhoto === "string" &&
-    rawPhoto.length <= 500 &&
-    rawPhoto.startsWith("https://")
-      ? rawPhoto
-      : "";
+  const safePhoto = isSafeHttpsUrl(rawPhoto) ? rawPhoto.trim().slice(0, 500) : "";
 
   const payload = {
     name: safeName,
@@ -122,6 +237,7 @@ export async function syncUserProfile(user) {
   };
 
   await set(userRef, payload);
+  cacheProfile(user.uid, payload);
   return payload;
 }
 
@@ -131,47 +247,174 @@ export async function saveUserProfile(user, { name, bio, photoURL }) {
   const prev = snap.exists() ? (snap.val() || {}) : {};
   const now = Date.now();
 
-  const safeName = (name || "").trim().slice(0, 80);
+  const safeName = String(name || "").trim().slice(0, 80);
   if (!safeName) throw new Error("الاسم مطلوب.");
 
-  const safeBio = (bio || "").trim().slice(0, 200);
-  const rawPhoto = (photoURL || "").trim().slice(0, 500);
-  const safePhoto = rawPhoto.startsWith("https://") ? rawPhoto : "";
+  const safeBio = String(bio || "").trim().slice(0, 200);
+  const rawPhoto = String(photoURL || "").trim().slice(0, 500);
+  if (rawPhoto && !isSafeHttpsUrl(rawPhoto)) {
+    throw new Error("رابط الصورة يجب أن يبدأ بـ https:// ويكون صالحاً.");
+  }
 
   const payload = {
     name: safeName,
     email: (user.email || "").trim().slice(0, 120),
     bio: safeBio,
-    photoURL: safePhoto,
+    photoURL: rawPhoto,
     createdAt: typeof prev.createdAt === "number" ? prev.createdAt : now,
     updatedAt: now
   };
 
   await set(userRef, payload);
+  cacheProfile(user.uid, payload);
   return payload;
 }
 
-export function watchUserFiles(uid, onChange) {
-  const q = query(ref(db, `userFiles/${uid}`), orderByChild("createdAt"));
-  return onValue(q, (snap) => {
-    const items = [];
-    snap.forEach((child) => {
-      items.push({ id: child.key, ...child.val() });
-    });
-    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    onChange(items);
+function encodeStoragePath(path) {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
+// رفع حقيقي مع شريط تقدم فعلي (0% -> 100%) عبر XHR مع خطة بديلة عبر SDK
+function uploadToSupabaseWithProgress(storagePath, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const endpoint = `${SUPABASE_CONFIG.url.replace(/\/$/, "")}/storage/v1/object/${encodeURIComponent(
+      SUPABASE_CONFIG.bucketName
+    )}/${encodeStoragePath(storagePath)}`;
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.setRequestHeader("apikey", SUPABASE_CONFIG.anonKey);
+    xhr.setRequestHeader("Authorization", `Bearer ${SUPABASE_CONFIG.anonKey}`);
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && typeof onProgress === "function") {
+        const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+        onProgress(pct, ev.loaded, ev.total);
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        if (typeof onProgress === "function") onProgress(100, file.size, file.size);
+        const { data } = supabase.storage
+          .from(SUPABASE_CONFIG.bucketName)
+          .getPublicUrl(storagePath);
+        resolve({ publicUrl: data?.publicUrl || "", provider: "supabase" });
+      } else {
+        let msg = `فشل الرفع (${xhr.status})`;
+        try {
+          const parsed = JSON.parse(xhr.responseText);
+          if (parsed?.message || parsed?.error) msg = parsed.message || parsed.error;
+        } catch {}
+        reject(new Error(msg));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error("تعذر الاتصال بخادم التخزين."));
+    xhr.send(file);
   });
 }
 
-export async function uploadUserFile(user, file, { sharePublic = true } = {}) {
+function uploadToFirebaseWithProgress(storagePath, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const sRef = storageRef(fbStorage, storagePath);
+    const task = uploadBytesResumable(sRef, file, {
+      contentType: file.type || "application/octet-stream"
+    });
+
+    task.on(
+      "state_changed",
+      (snap) => {
+        if (snap.totalBytes > 0 && typeof onProgress === "function") {
+          const pct = Math.min(99, Math.round((snap.bytesTransferred / snap.totalBytes) * 100));
+          onProgress(pct, snap.bytesTransferred, snap.totalBytes);
+        }
+      },
+      (err) => reject(err),
+      async () => {
+        try {
+          if (typeof onProgress === "function") onProgress(100, file.size, file.size);
+          const publicUrl = await getDownloadURL(task.snapshot.ref);
+          resolve({ publicUrl, provider: "firebase" });
+        } catch (err) {
+          reject(err);
+        }
+      }
+    );
+  });
+}
+
+async function uploadBlobToActiveProvider(storagePath, file, onProgress) {
+  const provider = (SITE_CONFIG.storageProvider || "supabase").toLowerCase();
+  if (provider === "firebase") {
+    return uploadToFirebaseWithProgress(storagePath, file, onProgress);
+  }
+  try {
+    return await uploadToSupabaseWithProgress(storagePath, file, onProgress);
+  } catch (xhrErr) {
+    // خطة بديلة عبر Supabase JS SDK في حال وجود قيد شبكة على XHR
+    const { error } = await supabase.storage
+      .from(SUPABASE_CONFIG.bucketName)
+      .upload(storagePath, file, { upsert: false });
+    if (error) throw error;
+    if (typeof onProgress === "function") onProgress(100, file.size, file.size);
+    const { data } = supabase.storage
+      .from(SUPABASE_CONFIG.bucketName)
+      .getPublicUrl(storagePath);
+    return { publicUrl: data?.publicUrl || "", provider: "supabase" };
+  }
+}
+
+export async function uploadAvatarImage(user, file) {
+  if (!user || !file) throw new Error("الصورة غير متوفرة.");
+  const ext = getFileExtension(file.name);
+  if (!isImageExtension(ext)) {
+    throw new Error("يُسمح فقط بصور PNG, JPG, WEBP, GIF للصورة الشخصية.");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("حجم الصورة الشخصية يجب أن يكون أقل من 5 MB.");
+  }
+  const path = `${user.uid}/avatars/avatar_${Date.now()}_${sanitizeFilename(file.name)}`.slice(0, 300);
+  const { publicUrl } = await uploadBlobToActiveProvider(path, file);
+  return { publicUrl, storagePath: path };
+}
+
+export function watchUserFiles(uid, onChange, onError) {
+  const q = query(ref(db, `userFiles/${uid}`), orderByChild("createdAt"));
+  return onValue(
+    q,
+    (snap) => {
+      const items = [];
+      snap.forEach((child) => {
+        items.push({ id: child.key, ...child.val() });
+      });
+      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      onChange(items);
+    },
+    (err) => {
+      if (typeof onError === "function") onError(err);
+    }
+  );
+}
+
+export async function uploadUserFile(
+  user,
+  file,
+  { sharePublic = true, onProgress = null, ownerName = null } = {}
+) {
   if (!user || !file) {
     throw new Error("المستخدم أو الملف غير متوفر.");
   }
 
-  const maxMB = SITE_CONFIG.maxFileSizeMB || 100;
-  const maxBytes = maxMB * 1024 * 1024;
-  if (file.size <= 0 || file.size > maxBytes) {
-    throw new Error(`حجم الملف يجب أن يكون ضمن ${maxMB} MB.`);
+  const validationError = validateFileForUpload(file);
+  if (validationError) throw new Error(validationError);
+
+  let resolvedOwner = ownerName;
+  if (!resolvedOwner) {
+    const profile = await getUserProfile(user.uid).catch(() => null);
+    resolvedOwner = profile?.name || user.displayName || "User";
   }
 
   const ext = getFileExtension(file.name);
@@ -179,50 +422,99 @@ export async function uploadUserFile(user, file, { sharePublic = true } = {}) {
   const createdAt = Date.now();
   const mimeType = (file.type || "application/octet-stream").slice(0, 120);
 
-  const { error: uploadError } = await supabase.storage
-    .from(SUPABASE_CONFIG.bucketName)
-    .upload(storagePath, file, { upsert: false });
-  if (uploadError) throw uploadError;
+  const { publicUrl, provider } = await uploadBlobToActiveProvider(storagePath, file, onProgress);
 
-  const { data: publicData } = supabase.storage
-    .from(SUPABASE_CONFIG.bucketName)
-    .getPublicUrl(storagePath);
-
+  const isPublic = Boolean(SITE_CONFIG.allowPublicShareLinks && sharePublic);
   const payload = {
     uid: user.uid,
-    ownerName: (user.displayName || "User").slice(0, 80),
+    ownerName: String(resolvedOwner).trim().slice(0, 80) || "User",
     name: file.name.slice(0, 250),
     ext,
     size: file.size,
     mimeType,
     storagePath,
-    publicUrl: (publicData?.publicUrl || "").slice(0, 500),
+    storageProvider: provider,
+    publicUrl: (publicUrl || "").slice(0, 600),
+    isPublic,
     createdAt
   };
 
   const newRef = push(ref(db, `userFiles/${user.uid}`));
   await set(newRef, payload);
 
-  if (SITE_CONFIG.allowPublicShareLinks && sharePublic) {
-    await set(ref(db, `shared/${newRef.key}`), payload);
+  if (isPublic) {
+    await set(ref(db, `shared/${newRef.key}`), { ...payload, downloads: 0 });
   }
 
   return { id: newRef.key, ...payload };
 }
 
-export async function deleteUserFile(uid, fileId, record) {
-  if (record?.storagePath) {
-    const { error } = await supabase.storage
-      .from(SUPABASE_CONFIG.bucketName)
-      .remove([record.storagePath]);
-    if (error) throw error;
+export async function toggleFilePublicShare(uid, fileId, record, makePublic) {
+  if (!uid || !fileId || !record) throw new Error("بيانات الملف غير مكتملة.");
+  const targetPublic = Boolean(makePublic);
+
+  if (targetPublic) {
+    const sharedPayload = {
+      uid: record.uid || uid,
+      ownerName: record.ownerName || "User",
+      name: record.name || "file",
+      ext: record.ext || "bin",
+      size: record.size || 0,
+      mimeType: record.mimeType || "application/octet-stream",
+      storagePath: record.storagePath || "",
+      storageProvider: record.storageProvider || SITE_CONFIG.storageProvider || "supabase",
+      publicUrl: record.publicUrl || "",
+      isPublic: true,
+      createdAt: record.createdAt || Date.now(),
+      downloads: record.downloads || 0
+    };
+    await set(ref(db, `shared/${fileId}`), sharedPayload);
+  } else {
+    await remove(ref(db, `shared/${fileId}`));
   }
 
-  if (uid && fileId) {
-    await remove(ref(db, `userFiles/${uid}/${fileId}`)).catch(() => {});
+  await update(ref(db, `userFiles/${uid}/${fileId}`), { isPublic: targetPublic });
+  return targetPublic;
+}
+
+export async function deleteUserFile(uid, fileId, record) {
+  if (!fileId) throw new Error("معرّف الملف غير موجود.");
+
+  // الخطوة 1: حذف السجلات من Firebase أولاً حتى تتحقق قواعد الأمان من صلاحية المالك/الأدمن قبل لمس التخزين
+  const dbErrors = [];
+  if (uid) {
+    try {
+      await remove(ref(db, `userFiles/${uid}/${fileId}`));
+    } catch (err) {
+      dbErrors.push(err);
+    }
   }
-  if (fileId) {
-    await remove(ref(db, `shared/${fileId}`)).catch(() => {});
+  try {
+    await remove(ref(db, `shared/${fileId}`));
+  } catch (err) {
+    dbErrors.push(err);
+  }
+
+  if (dbErrors.length && uid) {
+    // إذا فشل حذف سجل المالك نفسه بسبب الصلاحيات، نوقف العملية ولا نمسح التخزين
+    throw dbErrors[0];
+  }
+
+  // الخطوة 2: حذف الملف الفعلي من التخزين السحابي
+  if (record?.storagePath) {
+    const provider = (record.storageProvider || SITE_CONFIG.storageProvider || "supabase").toLowerCase();
+    if (provider === "firebase") {
+      try {
+        await deleteObject(storageRef(fbStorage, record.storagePath));
+      } catch (err) {
+        if (err?.code !== "storage/object-not-found") throw err;
+      }
+    } else {
+      const { error } = await supabase.storage
+        .from(SUPABASE_CONFIG.bucketName)
+        .remove([record.storagePath]);
+      if (error) throw error;
+    }
   }
 }
 
@@ -233,15 +525,44 @@ export async function getFileDetails(fileId, user, preferShared = false) {
     const ownSnap = await get(ref(db, `userFiles/${user.uid}/${fileId}`));
     if (ownSnap.exists()) {
       const sharedSnap = await get(ref(db, `shared/${fileId}`)).catch(() => null);
-      const downloads = sharedSnap?.exists() ? sharedSnap.val().downloads || 0 : 0;
-      return { id: fileId, ...ownSnap.val(), isShared: Boolean(sharedSnap?.exists()), downloads };
+      const isShared = Boolean(sharedSnap?.exists());
+      const downloads = isShared ? sharedSnap.val().downloads || 0 : 0;
+      return {
+        id: fileId,
+        ...ownSnap.val(),
+        isShared,
+        isOwner: true,
+        downloads
+      };
     }
   }
 
   const sharedSnap = await get(ref(db, `shared/${fileId}`));
   if (sharedSnap.exists()) {
-    return { id: fileId, ...sharedSnap.val(), isShared: true, downloads: sharedSnap.val().downloads || 0 };
+    const val = sharedSnap.val();
+    return {
+      id: fileId,
+      ...val,
+      isShared: true,
+      isOwner: Boolean(user && val.uid === user.uid),
+      downloads: val.downloads || 0
+    };
   }
+
+  // إذا دخل المالك برابط ?shared=1 وكان الملف خاصاً به، نسمح له بمعاينته
+  if (preferShared && user) {
+    const ownSnap = await get(ref(db, `userFiles/${user.uid}/${fileId}`)).catch(() => null);
+    if (ownSnap?.exists()) {
+      return {
+        id: fileId,
+        ...ownSnap.val(),
+        isShared: false,
+        isOwner: true,
+        downloads: 0
+      };
+    }
+  }
+
   return null;
 }
 
@@ -263,4 +584,139 @@ export async function incrementSharedDownloads(fileId) {
   const snap = await get(sharedRef);
   if (!snap.exists()) return;
   await runTransaction(ref(db, `shared/${fileId}/downloads`), (curr) => (curr || 0) + 1);
+}
+
+export function buildDownloadUrl(publicUrl, filename, provider = "supabase") {
+  if (!publicUrl) return "";
+  if ((provider || "").toLowerCase() === "firebase") {
+    return publicUrl;
+  }
+  const sep = publicUrl.includes("?") ? "&" : "?";
+  return `${publicUrl}${sep}download=${encodeURIComponent(filename || "file")}`;
+}
+
+export async function triggerSmartDownload(fileObj, { onProgress = null, onStatus = null } = {}) {
+  if (!fileObj?.publicUrl) throw new Error("رابط الملف غير متوفر.");
+
+  const fileName = fileObj.name || `skyvault-file.${fileObj.ext || "bin"}`;
+  const serverUrl = buildDownloadUrl(fileObj.publicUrl, fileName, fileObj.storageProvider);
+  const isVeryLarge = (fileObj.size || 0) > 45 * 1024 * 1024;
+
+  // للملفات الكبيرة (> 45 MB) نستخدم التحميل المباشر من الخادم لتجنب امتلاء ذاكرة الجوال
+  if (isVeryLarge) {
+    if (onProgress) onProgress(100);
+    if (onStatus) onStatus("بدأ التحميل المباشر عبر المتصفح...");
+    window.location.assign(serverUrl);
+    return "direct";
+  }
+
+  try {
+    if (onStatus) onStatus("جاري سحب الملف...");
+    const response = await fetch(serverUrl, { mode: "cors" });
+    if (!response.ok) throw new Error("Network error");
+
+    const contentLength = Number(response.headers.get("Content-Length") || fileObj.size || 0);
+    let blob;
+
+    if (response.body && contentLength > 0 && typeof onProgress === "function") {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        const pct = Math.min(99, Math.round((received / contentLength) * 100));
+        onProgress(pct);
+      }
+      blob = new Blob(chunks, { type: fileObj.mimeType || "application/octet-stream" });
+    } else {
+      blob = await response.blob();
+    }
+
+    if (onProgress) onProgress(100);
+    if (onStatus) onStatus("تم حفظ الملف!");
+
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = fileName;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+    return "blob";
+  } catch {
+    const link = document.createElement("a");
+    link.href = serverUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return "fallback";
+  }
+}
+
+export async function copyToClipboard(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function shareOrCopyLink(url, title = "SkyVault", text = "") {
+  if (!url) return "none";
+  if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "")) {
+    try {
+      await navigator.share({ title, text, url });
+      return "shared";
+    } catch (err) {
+      if (err?.name === "AbortError") return "cancelled";
+    }
+  }
+  const ok = await copyToClipboard(url);
+  return ok ? "copied" : "failed";
+}
+
+export function applyAvatarWithFallback(imgEl, fallbackEl, photoUrl, displayName = "U") {
+  const initial = (String(displayName || "U").trim().charAt(0) || "U").toUpperCase();
+  if (fallbackEl) fallbackEl.textContent = initial;
+
+  const showFallback = () => {
+    if (imgEl) imgEl.style.display = "none";
+    if (fallbackEl) fallbackEl.style.display = "grid";
+  };
+
+  if (!imgEl || !isSafeHttpsUrl(photoUrl)) {
+    showFallback();
+    return;
+  }
+
+  imgEl.onerror = showFallback;
+  imgEl.onload = () => {
+    imgEl.style.display = "block";
+    if (fallbackEl) fallbackEl.style.display = "none";
+  };
+  imgEl.src = photoUrl;
 }

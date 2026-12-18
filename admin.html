@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — لوحة الإدارة</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -13,7 +22,7 @@
     <div class="sv-page-head">
       <div>
         <h1 class="sv-page-title">لوحة الإدارة</h1>
-        <p class="sv-muted">مراجعة وإدارة الملفات المشتركة على المنصة</p>
+        <p class="sv-muted">مراجعة وإدارة الملفات المشتركة على المنصة بأمان</p>
       </div>
       <div class="sv-row">
         <button id="refresh-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button" style="display:none;">تحديث القائمة</button>
@@ -26,27 +35,57 @@
     <div id="admin-panel" style="display:none;">
       <section class="sv-stats-grid">
         <div class="sv-stat-card">
-          <div class="sv-stat-label">الملفات المشتركة</div>
-          <div id="adm-count" class="sv-stat-value">0</div>
+          <div class="sv-stat-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sv-stat-label">الملفات المشتركة</div>
+            <div id="adm-count" class="sv-stat-value">0</div>
+          </div>
         </div>
+
         <div class="sv-stat-card">
-          <div class="sv-stat-label">إجمالي التحميلات</div>
-          <div id="adm-downloads" class="sv-stat-value">0</div>
+          <div class="sv-stat-icon green" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sv-stat-label">إجمالي التحميلات</div>
+            <div id="adm-downloads" class="sv-stat-value">0</div>
+          </div>
         </div>
+
         <div class="sv-stat-card">
-          <div class="sv-stat-label">الحجم الإجمالي</div>
-          <div id="adm-size" class="sv-stat-value">0 B</div>
+          <div class="sv-stat-icon sky" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="sv-stat-label">الحجم الإجمالي</div>
+            <div id="adm-size" class="sv-stat-value">0 B</div>
+          </div>
         </div>
       </section>
 
       <div class="sv-toolbar">
         <div class="sv-search-box">
-          <input id="admin-search" class="sv-input" type="search" placeholder="ابحث باسم الملف أو اسم المالك..." />
+          <input id="admin-search" class="sv-input" type="search" placeholder="ابحث باسم الملف أو اسم المالك أو UID..." />
         </div>
+        <select id="admin-sort" class="sv-select" style="width:auto; min-width:140px; padding:7px 10px; font-size:13px;" aria-label="ترتيب الملفات">
+          <option value="newest">الأحدث أولاً</option>
+          <option value="downloads">الأكثر تحميلاً</option>
+          <option value="largest">الأكبر حجماً</option>
+        </select>
       </div>
 
       <section id="admin-list" class="sv-files-grid">
-        <div class="sv-empty">جاري تحميل الملفات المشتركة...</div>
+        <div class="sv-skeleton-card"></div>
+        <div class="sv-skeleton-card"></div>
+        <div class="sv-skeleton-card"></div>
       </section>
     </div>
   </main>
@@ -57,7 +96,8 @@
       deleteUserFile,
       formatFileSize,
       formatDate,
-      isImageExtension
+      isImageExtension,
+      copyToClipboard
     } from "./app.js";
     import { mountLayout, showToast } from "./layout.js";
 
@@ -65,6 +105,7 @@
     const adminPanel = document.getElementById("admin-panel");
     const refreshBtn = document.getElementById("refresh-btn");
     const searchInput = document.getElementById("admin-search");
+    const sortSelect = document.getElementById("admin-sort");
     const listEl = document.getElementById("admin-list");
 
     let sharedFiles = [];
@@ -89,7 +130,9 @@
 
     function renderShared() {
       const q = searchInput.value.trim().toLowerCase();
-      const filtered = sharedFiles.filter((item) => {
+      const sortBy = sortSelect.value;
+
+      let filtered = sharedFiles.filter((item) => {
         if (!q) return true;
         return (
           (item.name || "").toLowerCase().includes(q) ||
@@ -98,9 +141,18 @@
         );
       });
 
+      filtered = [...filtered].sort((a, b) => {
+        if (sortBy === "downloads") return (b.downloads || 0) - (a.downloads || 0);
+        if (sortBy === "largest") return (b.size || 0) - (a.size || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
       listEl.innerHTML = "";
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="sv-empty">لا توجد ملفات مشتركة مطابقة.</div>';
+        const empty = document.createElement("div");
+        empty.className = "sv-empty";
+        empty.textContent = "لا توجد ملفات مشتركة مطابقة.";
+        listEl.appendChild(empty);
         return;
       }
 
@@ -119,8 +171,10 @@
           media.appendChild(img);
         } else {
           const box = document.createElement("div");
-          box.className = "sv-file-type-box";
-          box.innerHTML = `<span>${(item.ext || "FILE").toUpperCase()}</span>`;
+          box.className = "sv-file-type-box sv-type-default";
+          const extSpan = document.createElement("span");
+          extSpan.textContent = (item.ext || "FILE").toUpperCase();
+          box.appendChild(extSpan);
           media.appendChild(box);
         }
 
@@ -139,9 +193,15 @@
         nameEl.textContent = item.name || item.id;
         body.appendChild(nameEl);
 
+        // آمن تماماً ضد XSS — استخدام textContent بدل innerHTML
         const ownerEl = document.createElement("div");
         ownerEl.className = "sv-file-meta";
-        ownerEl.innerHTML = `<span>المالك: ${item.ownerName || "غير معروف"}</span><span>${formatFileSize(item.size || 0)}</span>`;
+        const ownerSpan = document.createElement("span");
+        ownerSpan.textContent = `المالك: ${item.ownerName || "غير معروف"}`;
+        const sizeSpan = document.createElement("span");
+        sizeSpan.textContent = formatFileSize(item.size || 0);
+        ownerEl.appendChild(ownerSpan);
+        ownerEl.appendChild(sizeSpan);
         body.appendChild(ownerEl);
 
         const dateEl = document.createElement("div");
@@ -151,7 +211,7 @@
         body.appendChild(dateEl);
 
         const actions = document.createElement("div");
-        actions.className = "sv-file-actions";
+        actions.className = "sv-file-actions cols-3";
 
         const viewLink = document.createElement("a");
         viewLink.className = "sv-btn sv-btn-soft sv-btn-sm";
@@ -163,8 +223,8 @@
         copyBtn.className = "sv-btn sv-btn-secondary sv-btn-sm";
         copyBtn.textContent = "نسخ";
         copyBtn.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(item.publicUrl || "").catch(() => {});
-          showToast("تم نسخ الرابط.", "success");
+          const ok = await copyToClipboard(item.publicUrl || "");
+          showToast(ok ? "تم نسخ الرابط." : "تعذر النسخ.", ok ? "success" : "error");
         });
 
         const delBtn = document.createElement("button");
@@ -195,17 +255,19 @@
     }
 
     async function loadShared() {
-      listEl.innerHTML = '<div class="sv-empty">جاري تحديث القائمة...</div>';
+      listEl.innerHTML = '<div class="sv-skeleton-card"></div><div class="sv-skeleton-card"></div><div class="sv-skeleton-card"></div>';
       try {
         sharedFiles = await getAllSharedFiles();
         updateStats(sharedFiles);
         renderShared();
       } catch (err) {
         setAlert("فشل جلب الملفات: " + err.message, "error");
+        listEl.innerHTML = '<div class="sv-empty">تعذر جلب قائمة الملفات المشتركة.</div>';
       }
     }
 
     searchInput.addEventListener("input", renderShared);
+    sortSelect.addEventListener("change", renderShared);
     refreshBtn.addEventListener("click", loadShared);
 
     mountLayout({

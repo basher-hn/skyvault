@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /edit-profile.html
+Disallow: /auth.html
+Disallow: /profile.html
+Disallow: /my-files.html

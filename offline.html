@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>SkyVault — لا يوجد اتصال بالإنترنت</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="sv-main sv-main-narrow sv-main-center">
+    <section class="sv-card" style="max-width:480px; width:100%; text-align:center;">
+      <div class="sv-brand-icon" style="width:62px; height:62px; border-radius:18px; margin:0 auto 14px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"/>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+      </div>
+      <h1 class="sv-page-title" style="margin-bottom:8px;">أنت غير متصل بالإنترنت</h1>
+      <p class="sv-muted" style="margin-bottom:20px;">
+        تحقق من اتصال الشبكة ثم أعد المحاولة للوصول إلى ملفاتك السحابية.
+      </p>
+      <div class="sv-row" style="justify-content:center;">
+        <button id="retry-btn" class="sv-btn" type="button">إعادة المحاولة</button>
+        <a class="sv-btn sv-btn-secondary" href="./index.html">الرئيسية</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { mountLayout } from "./layout.js";
+    mountLayout({ activePage: "", requireAuth: false });
+    document.getElementById("retry-btn").addEventListener("click", () => window.location.reload());
+  </script>
+</body>
+</html>

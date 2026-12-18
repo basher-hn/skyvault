@@ -4,27 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
   <title>SkyVault — تفاصيل وتحميل الملف</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <main class="sv-main sv-main-narrow">
     <div class="sv-page-head">
-      <div>
+      <div style="min-width:0; flex:1;">
         <h1 id="file-name" class="sv-page-title">جاري تحميل الملف...</h1>
         <p id="file-meta" class="sv-muted">يرجى الانتظار قليلاً</p>
       </div>
-      <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./my-files.html">رجوع إلى ملفاتي</a>
+      <a id="back-link" class="sv-btn sv-btn-secondary sv-btn-sm" href="./index.html">الرئيسية</a>
     </div>
 
     <section class="sv-card sv-form">
-      <!-- File Preview Stage -->
       <div id="preview-stage" class="sv-preview-stage">
         <div class="sv-muted">جاري تجهيز المعاينة...</div>
       </div>
 
-      <!-- File Stats -->
       <div id="stats-row" class="sv-stats-grid" style="margin-bottom:0; display:none;">
         <div class="sv-stat-card">
           <div class="sv-stat-icon" aria-hidden="true">
@@ -63,7 +69,6 @@
         </div>
       </div>
 
-      <!-- Circular Countdown Gate (Hidden Links Until Timer Finishes) -->
       <div id="countdown-gate" class="sv-countdown-card" style="display:none;">
         <div class="sv-pill" style="margin-bottom:0;">
           <span>جاري تجهيز رابط التحميل المباشر</span>
@@ -87,10 +92,9 @@
         </div>
 
         <div id="timer-step" class="sv-timer-step">جاري فحص سلامة الملف وتجهيز الخادم السريع...</div>
-        <div class="sv-muted" style="font-size:13px;">سيظهر زر التحميل المباشر والروابط تلقائياً فور انتهاء العدّ التنازلي</div>
+        <div class="sv-muted" style="font-size:13px;">سيظهر الملف وزر التحميل المباشر تلقائياً فور انتهاء العدّ التنازلي</div>
       </div>
 
-      <!-- Unlocked Download & Links Section -->
       <div id="ready-box" class="sv-ready-box">
         <div class="sv-download-cta">
           <span class="sv-pill sv-pill-success" style="margin-bottom:0;">
@@ -100,12 +104,12 @@
             <span>رابط التحميل المباشر جاهز الآن</span>
           </span>
 
-          <button id="download-btn" class="sv-btn sv-btn-success sv-btn-lg" type="button" style="min-width:250px;">
+          <button id="download-btn" class="sv-btn sv-btn-success sv-btn-lg sv-download-main-btn" type="button">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            <span id="download-btn-label">تحميل مباشر للهاتف الآن</span>
+            <span id="download-btn-label">تحميل مباشر الآن</span>
           </button>
 
           <div id="dl-progress-box" class="sv-progress-box" style="width:100%; max-width:360px; margin-top:4px;">
@@ -118,14 +122,16 @@
             </div>
           </div>
 
-          <div class="sv-muted" style="font-size:12.5px;">ينزل الملف مباشرة إلى ذاكرة الهاتف بدون فتح صفحات إعلانية</div>
+          <div class="sv-muted" style="font-size:12.5px;">ينزل الملف مباشرة إلى جهازك بدون صفحات منبثقة أو إعلانات</div>
         </div>
 
-        <div class="sv-field">
+        <div id="private-notice" class="sv-alert warning"></div>
+
+        <div id="share-field" class="sv-field">
           <label for="share-url-input">رابط صفحة المشاركة (مع العدّاد)</label>
           <div class="sv-copy-row">
             <input id="share-url-input" class="sv-input" type="text" readonly />
-            <button id="copy-share" class="sv-btn sv-btn-soft sv-btn-sm" type="button">نسخ</button>
+            <button id="copy-share" class="sv-btn sv-btn-soft sv-btn-sm" type="button">مشاركة / نسخ</button>
           </div>
         </div>
 
@@ -152,17 +158,19 @@
 
   <script type="module">
     import {
+      SITE_CONFIG,
       formatFileSize,
       formatDate,
       isImageExtension,
       getFileDetails,
-      incrementSharedDownloads
+      incrementSharedDownloads,
+      triggerSmartDownload,
+      copyToClipboard,
+      shareOrCopyLink
     } from "./app.js";
     import { mountLayout, showToast } from "./layout.js";
 
-    // مدة العدّ التنازلي بالثواني (يمكنك تغييرها بسهولة إلى 7 أو 10)
-    const COUNTDOWN_SECONDS = 8;
-
+    const COUNTDOWN_SECONDS = SITE_CONFIG.countdownSeconds || 8;
     const VIDEO_EXTS = ["mp4", "webm", "mov"];
     const AUDIO_EXTS = ["mp3", "wav", "ogg", "m4a"];
 
@@ -170,6 +178,7 @@
     const fileId = params.get("id");
     const isSharedMode = params.get("shared") === "1";
 
+    const backLink = document.getElementById("back-link");
     const nameEl = document.getElementById("file-name");
     const metaEl = document.getElementById("file-meta");
     const previewStage = document.getElementById("preview-stage");
@@ -181,6 +190,8 @@
     const timerStep = document.getElementById("timer-step");
 
     const readyBox = document.getElementById("ready-box");
+    const privateNotice = document.getElementById("private-notice");
+    const shareField = document.getElementById("share-field");
     const directInput = document.getElementById("direct-url-input");
     const shareInput = document.getElementById("share-url-input");
     const embedField = document.getElementById("embed-field");
@@ -213,28 +224,80 @@
       statusAlert.textContent = msg;
     }
 
-    async function copyValue(text, successMsg) {
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(successMsg, "success");
-      } catch {
-        showToast("تعذر النسخ التلقائي.", "error");
+    function renderActualPreview(data) {
+      previewStage.innerHTML = "";
+      const ext = (data.ext || "").toLowerCase();
+
+      if (isImageExtension(ext) && data.publicUrl) {
+        const img = document.createElement("img");
+        img.src = data.publicUrl;
+        img.alt = data.name || "";
+        previewStage.appendChild(img);
+      } else if (VIDEO_EXTS.includes(ext) && data.publicUrl) {
+        const video = document.createElement("video");
+        video.src = data.publicUrl;
+        video.controls = true;
+        previewStage.appendChild(video);
+      } else if (AUDIO_EXTS.includes(ext) && data.publicUrl) {
+        const audio = document.createElement("audio");
+        audio.src = data.publicUrl;
+        audio.controls = true;
+        audio.style.width = "100%";
+        previewStage.appendChild(audio);
+      } else {
+        const box = document.createElement("div");
+        box.className = "sv-file-type-box sv-type-default";
+        box.innerHTML = `
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        `;
+        const label = document.createElement("span");
+        label.textContent = `ملف ${(data.ext || "FILE").toUpperCase()} • ${formatFileSize(data.size || 0)}`;
+        box.appendChild(label);
+        previewStage.appendChild(box);
       }
     }
 
-    function buildSupabaseDownloadUrl(publicUrl, filename) {
-      if (!publicUrl) return "";
-      const sep = publicUrl.includes("?") ? "&" : "?";
-      return `${publicUrl}${sep}download=${encodeURIComponent(filename || "file")}`;
+    function renderLockedPreview(data) {
+      previewStage.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "sv-locked-preview";
+      wrap.innerHTML = `
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--primary);">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      `;
+      const strong = document.createElement("strong");
+      strong.style.color = "var(--text)";
+      strong.textContent = `ملف ${(data.ext || "FILE").toUpperCase()} جاهز للفتح بعد انتهاء العدّ التنازلي`;
+      const sub = document.createElement("span");
+      sub.style.fontSize = "13px";
+      sub.textContent = `الحجم: ${formatFileSize(data.size || 0)}`;
+      wrap.appendChild(strong);
+      wrap.appendChild(sub);
+      previewStage.appendChild(wrap);
     }
 
-    function unlockDownloadSection(data) {
+    function unlockDownloadSection(data, silent = false) {
       countdownGate.style.display = "none";
+      renderActualPreview(data);
 
       const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(fileId)}&shared=1`;
       directInput.value = data.publicUrl || "";
       shareInput.value = shareUrl;
+
+      if (data.isShared) {
+        shareField.style.display = "grid";
+        privateNotice.className = "sv-alert";
+        privateNotice.textContent = "";
+      } else {
+        shareField.style.display = "none";
+        privateNotice.className = "sv-alert show warning";
+        privateNotice.textContent = "هذا الملف مضبوط كـ (خاص) — صفحة المشاركة العامة غير مفعّلة له حالياً.";
+      }
 
       if (isImageExtension(data.ext) && data.publicUrl) {
         embedField.style.display = "grid";
@@ -244,7 +307,7 @@
       }
 
       readyBox.classList.add("show");
-      showToast("رابط التحميل المباشر جاهز الآن!", "success");
+      if (!silent) showToast("رابط التحميل المباشر جاهز الآن!", "success");
     }
 
     function startCountdown(data) {
@@ -281,14 +344,14 @@
           clearInterval(timerInterval);
           timerNum.textContent = "0";
           timerStep.textContent = "تم تجهيز الرابط بنجاح!";
-          setTimeout(() => unlockDownloadSection(data), 280);
+          setTimeout(() => unlockDownloadSection(data), 260);
         }
       }, 1000);
     }
 
     function renderFile(data) {
       currentFile = data;
-      document.title = `${data.name || "ملف"} — SkyVault`;
+      document.title = `${data.name || "ملف"} — ${SITE_CONFIG.siteName || "SkyVault"}`;
       nameEl.textContent = data.name || "ملف";
       metaEl.textContent = `بواسطة ${data.ownerName || "مستخدم"} • رُفع في ${formatDate(data.createdAt)}`;
 
@@ -297,128 +360,47 @@
       document.getElementById("meta-downloads").textContent = data.downloads || 0;
       statsRow.style.display = "grid";
 
-      previewStage.innerHTML = "";
-      const ext = (data.ext || "").toLowerCase();
-
-      if (isImageExtension(ext) && data.publicUrl) {
-        const img = document.createElement("img");
-        img.src = data.publicUrl;
-        img.alt = data.name || "";
-        previewStage.appendChild(img);
-      } else if (VIDEO_EXTS.includes(ext) && data.publicUrl) {
-        const video = document.createElement("video");
-        video.src = data.publicUrl;
-        video.controls = true;
-        previewStage.appendChild(video);
-      } else if (AUDIO_EXTS.includes(ext) && data.publicUrl) {
-        const audio = document.createElement("audio");
-        audio.src = data.publicUrl;
-        audio.controls = true;
-        audio.style.width = "100%";
-        previewStage.appendChild(audio);
+      // إذا كان المالك يفتح ملفه من صفحة ملفاتي (بدون ?shared=1) يفتح مباشرة بدون انتظار
+      if (data.isOwner && !isSharedMode) {
+        unlockDownloadSection(data, true);
       } else {
-        const box = document.createElement("div");
-        box.className = "sv-file-type-box sv-type-default";
-        box.innerHTML = `
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <span>ملف ${(data.ext || "FILE").toUpperCase()} • ${formatFileSize(data.size || 0)}</span>
-        `;
-        previewStage.appendChild(box);
+        // إخفاء الصورة/الفيديو الفعلي خلف شاشة القفل لحين انتهاء العدّ التنازلي
+        renderLockedPreview(data);
+        startCountdown(data);
       }
-
-      // تشغيل العدّاد الدائري قبل إظهار رابط التحميل
-      startCountdown(data);
     }
 
-    // تحميل مباشر حقيقي إلى ذاكرة الهاتف بدون فتح تبويب معاينة
-    async function triggerDirectPhoneDownload() {
+    async function handleDownloadClick() {
       if (!currentFile?.publicUrl) return;
 
       downloadBtn.disabled = true;
       downloadBtnLabel.textContent = "جاري تنزيل الملف إلى جهازك...";
       dlProgressBox.style.display = "block";
-      dlProgressBar.style.width = "12%";
+      dlProgressBar.style.width = "10%";
       dlProgressPct.textContent = "...";
       dlProgressLabel.textContent = "جاري سحب الملف...";
 
-      // زيادة عدّاد التحميل في Firebase
-      try {
-        await incrementSharedDownloads(fileId);
-        const dlEl = document.getElementById("meta-downloads");
-        dlEl.textContent = String((parseInt(dlEl.textContent, 10) || 0) + 1);
-      } catch (_) {}
-
-      const fileName = currentFile.name || `skyvault-file.${currentFile.ext || "bin"}`;
-      const serverDownloadUrl = buildSupabaseDownloadUrl(currentFile.publicUrl, fileName);
-
-      // للملفات الكبيرة جداً (> 45 MB) نستخدم رابط Supabase Attachment مباشرة لتفادي استهلاك رام الهاتف
-      const isVeryLarge = (currentFile.size || 0) > 45 * 1024 * 1024;
-      if (isVeryLarge) {
-        dlProgressBar.style.width = "100%";
-        dlProgressPct.textContent = "100%";
-        dlProgressLabel.textContent = "بدأ التحميل عبر المتصفح...";
-        window.location.assign(serverDownloadUrl);
-        setTimeout(() => {
-          downloadBtn.disabled = false;
-          downloadBtnLabel.textContent = "تحميل مباشر للهاتف الآن";
-          dlProgressBox.style.display = "none";
-        }, 1800);
-        return;
+      if (currentFile.isShared) {
+        try {
+          await incrementSharedDownloads(fileId);
+          const dlEl = document.getElementById("meta-downloads");
+          dlEl.textContent = String((parseInt(dlEl.textContent, 10) || 0) + 1);
+        } catch {}
       }
 
       try {
-        const response = await fetch(serverDownloadUrl, { mode: "cors" });
-        if (!response.ok) throw new Error("Network error");
-
-        const contentLength = Number(response.headers.get("Content-Length") || currentFile.size || 0);
-        let blob;
-
-        if (response.body && contentLength > 0) {
-          const reader = response.body.getReader();
-          const chunks = [];
-          let received = 0;
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            received += value.length;
-            const pct = Math.min(99, Math.round((received / contentLength) * 100));
+        await triggerSmartDownload(currentFile, {
+          onProgress: (pct) => {
             dlProgressBar.style.width = `${pct}%`;
             dlProgressPct.textContent = `${pct}%`;
+          },
+          onStatus: (txt) => {
+            dlProgressLabel.textContent = txt;
           }
-          blob = new Blob(chunks, { type: currentFile.mimeType || "application/octet-stream" });
-        } else {
-          blob = await response.blob();
-        }
-
-        dlProgressBar.style.width = "100%";
-        dlProgressPct.textContent = "100%";
-        dlProgressLabel.textContent = "تم حفظ الملف!";
-
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.download = fileName;
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
-        showToast("تم تنزيل الملف مباشرة إلى هاتفك.", "success");
-      } catch {
-        // خطة بديلة مضمونة عبر Supabase Content-Disposition: attachment
-        const link = document.createElement("a");
-        link.href = serverDownloadUrl;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        showToast("بدأ التنزيل المباشر...", "info");
+        });
+        showToast("تم تنزيل الملف مباشرة إلى جهازك.", "success");
+      } catch (err) {
+        showToast("تعذر التنزيل: " + err.message, "error");
       } finally {
         setTimeout(() => {
           downloadBtn.disabled = false;
@@ -429,22 +411,37 @@
       }
     }
 
-    downloadBtn.addEventListener("click", triggerDirectPhoneDownload);
+    downloadBtn.addEventListener("click", handleDownloadClick);
 
-    document.getElementById("copy-direct").addEventListener("click", () =>
-      copyValue(directInput.value, "تم نسخ الرابط المباشر.")
-    );
-    document.getElementById("copy-share").addEventListener("click", () =>
-      copyValue(shareInput.value, "تم نسخ رابط المشاركة.")
-    );
-    document.getElementById("copy-embed").addEventListener("click", () =>
-      copyValue(embedInput.value, "تم نسخ كود التضمين.")
-    );
+    document.getElementById("copy-direct").addEventListener("click", async () => {
+      const ok = await copyToClipboard(directInput.value);
+      showToast(ok ? "تم نسخ الرابط المباشر." : "تعذر النسخ التلقائي.", ok ? "success" : "error");
+    });
+
+    document.getElementById("copy-share").addEventListener("click", async () => {
+      const res = await shareOrCopyLink(shareInput.value, currentFile?.name || "SkyVault", "رابط تحميل ملف عبر SkyVault");
+      if (res === "copied") showToast("تم نسخ رابط المشاركة.", "success");
+      else if (res === "shared") showToast("تمت المشاركة بنجاح.", "success");
+      else if (res === "failed") showToast("تعذر النسخ التلقائي.", "error");
+    });
+
+    document.getElementById("copy-embed").addEventListener("click", async () => {
+      const ok = await copyToClipboard(embedInput.value);
+      showToast(ok ? "تم نسخ كود التضمين." : "تعذر النسخ التلقائي.", ok ? "success" : "error");
+    });
 
     mountLayout({
       activePage: "my-files",
       requireAuth: false,
       onAuth: async (user) => {
+        if (user) {
+          backLink.href = "./my-files.html";
+          backLink.textContent = "رجوع إلى ملفاتي";
+        } else {
+          backLink.href = "./index.html";
+          backLink.textContent = "الرئيسية";
+        }
+
         if (!fileId) {
           nameEl.textContent = "معرّف الملف غير موجود";
           metaEl.textContent = "تأكد من صحة الرابط المطلوب.";

@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
   <title>SkyVault — سحابة خاصة واستضافة ملفات وصور</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -22,7 +30,7 @@
         ارفع ملفاتك وصورك على <span id="hero-brand">SkyVault</span> بسهولة وأمان
       </h1>
       <p id="hero-desc">
-        منصة رفع ومشاركة ملفات سريعة ومرتبة بحجم يصل إلى 100 MB للملف، مع روابط مباشرة، إدارة كاملة لملفاتك، وحماية عبر حساب Google.
+        منصة رفع ومشاركة ملفات سريعة ومرتبة، مع روابط مباشرة، تحكم كامل بالخصوصية، والوضع الداكن لجميع الأجهزة.
       </p>
 
       <div class="sv-row" style="justify-content:center; gap:12px;">
@@ -40,7 +48,7 @@
         <a class="sv-btn sv-btn-secondary sv-btn-lg" href="./auth.html">إدارة الحساب</a>
       </div>
 
-      <div id="status-alert" class="sv-alert info" style="margin-top:18px; max-width:460px; margin-inline:auto;"></div>
+      <div id="status-alert" class="sv-alert info" style="margin-top:18px; max-width:480px; margin-inline:auto;"></div>
     </section>
 
     <section class="sv-features-grid">
@@ -50,8 +58,8 @@
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
         </div>
-        <h3>رفع سريع بالسحب والإفلات</h3>
-        <p id="feat-limit">ارفع الصور والملفات حتى 100 MB بضغطة زر أو بالسحب والإفلات المباشر من الموبايل والكمبيوتر.</p>
+        <h3>رفع سريع بشريط تقدم حي</h3>
+        <p id="feat-limit">ارفع الصور والملفات بضغطة زر أو بالسحب والإفلات أو لصق الحافظة (Ctrl+V) من الموبايل والكمبيوتر.</p>
       </article>
 
       <article class="sv-feature-card">
@@ -60,8 +68,8 @@
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
         </div>
-        <h3>روابط مباشرة ومشاركة عامة</h3>
-        <p>احصل على رابط مباشر للصورة أو صفحة مشاركة مرتبة مع عدّاد تحميلات وخيار إبقاء الملف خاصاً.</p>
+        <h3>روابط مباشرة ومشاركة مرنة</h3>
+        <p>احصل على رابط مشاركة أنيق مع عدّاد تحميلات، وتحكّم بتحويل أي ملف بين العام والخاص بضغطة واحدة.</p>
       </article>
 
       <article class="sv-feature-card">
@@ -70,26 +78,31 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
         </div>
-        <h3>حماية وصلاحيات دقيقة</h3>
-        <p>ملفاتك مربوطة بحسابك الشخصي عبر Firebase Auth مع تخزين سحابي مستقر وتحكم كامل بالحذف والخصوصية.</p>
+        <h3>حماية وصلاحيات ذكية</h3>
+        <p>حظر الصيغ الخطرة تلقائياً، مزامنة لحظية لحسابك عبر Google، وتصميم متناسق تماماً مع الهاتف والتابلت والحاسوب.</p>
       </article>
     </section>
   </main>
 
   <script type="module">
-    import { SITE_CONFIG, signInWithGoogle, syncUserProfile } from "./app.js";
+    import {
+      SITE_CONFIG,
+      signInWithGoogle,
+      completeGoogleRedirectIfAny,
+      syncUserProfile
+    } from "./app.js";
     import { mountLayout, showToast } from "./layout.js";
 
     const siteName = SITE_CONFIG.siteName || "SkyVault";
-    const maxMB = SITE_CONFIG.maxFileSizeMB || 100;
+    const maxMB = SITE_CONFIG.maxFileSizeMB || 50;
 
     document.title = `${siteName} — سحابة خاصة واستضافة ملفات وصور`;
     document.getElementById("hero-brand").textContent = siteName;
     document.getElementById("site-tagline").textContent = SITE_CONFIG.tagline || "تخزين سحابي سريع واستضافة صور مباشرة";
     document.getElementById("hero-desc").textContent =
-      `منصة رفع ومشاركة ملفات سريعة ومرتبة بحجم يصل إلى ${maxMB} MB للملف، مع روابط مباشرة، إدارة كاملة لملفاتك، وحماية عبر حساب Google.`;
+      `منصة رفع ومشاركة ملفات سريعة ومرتبة بحجم يصل إلى ${maxMB} MB للملف، مع روابط مباشرة، تحكم بالخصوصية، وحماية عبر حساب Google.`;
     document.getElementById("feat-limit").textContent =
-      `ارفع الصور والملفات حتى ${maxMB} MB بضغطة زر أو بالسحب والإفلات المباشر من الموبايل والكمبيوتر.`;
+      `ارفع الصور والملفات حتى ${maxMB} MB بضغطة زر أو بالسحب والإفلات أو لصق الحافظة (Ctrl+V) من الموبايل والكمبيوتر.`;
 
     const loginBtn = document.getElementById("google-login-btn");
     const goFilesBtn = document.getElementById("go-files-btn");
@@ -105,17 +118,22 @@
       statusAlert.textContent = msg;
     }
 
+    completeGoogleRedirectIfAny().then((redirectedUser) => {
+      if (redirectedUser) window.location.href = "./my-files.html";
+    });
+
     mountLayout({
       activePage: "index",
       requireAuth: false,
-      onAuth: async (user) => {
+      onAuth: async (user, meta = {}) => {
         if (user) {
           loginBtn.style.display = "none";
           goFilesBtn.style.display = "inline-flex";
-          setAlert(`أهلاً بك ${user.displayName || user.email} — حسابك جاهز الآن.`, "success");
+          const display = meta.profile?.name || user.displayName || user.email;
+          setAlert(`أهلاً بك ${display} — حسابك جاهز الآن.`, "success");
           try {
             await syncUserProfile(user);
-          } catch (_) {}
+          } catch {}
         } else {
           loginBtn.style.display = "inline-flex";
           goFilesBtn.style.display = "none";
@@ -126,15 +144,21 @@
 
     loginBtn.addEventListener("click", async () => {
       loginBtn.disabled = true;
-      setAlert("جاري فتح نافذة تسجيل الدخول عبر Google...", "info");
+      setAlert("جاري فتح تسجيل الدخول عبر Google...", "info");
       try {
         const cred = await signInWithGoogle();
-        await syncUserProfile(cred.user);
-        showToast("تم تسجيل الدخول بنجاح!", "success");
-        window.location.href = "./my-files.html";
+        if (cred?.user) {
+          await syncUserProfile(cred.user);
+          showToast("تم تسجيل الدخول بنجاح!", "success");
+          window.location.href = "./my-files.html";
+        }
       } catch (err) {
-        setAlert("فشل تسجيل الدخول: " + err.message, "error");
-        showToast("تعذر تسجيل الدخول.", "error");
+        if (err?.code === "auth/popup-closed-by-user") {
+          setAlert("تم إغلاق نافذة تسجيل الدخول قبل الإكمال.", "info");
+        } else {
+          setAlert("فشل تسجيل الدخول: " + err.message, "error");
+          showToast("تعذر تسجيل الدخول.", "error");
+        }
       } finally {
         loginBtn.disabled = false;
       }

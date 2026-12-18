@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — تسجيل الدخول وإدارة الحساب</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -22,10 +31,11 @@
 
       <div id="account-box" class="sv-card-flat" style="display:none; margin-bottom:18px; text-align:right;">
         <div class="sv-row" style="gap:12px;">
-          <img id="auth-avatar" src="" alt="" style="width:46px; height:46px; border-radius:50%; object-fit:cover; background:#dbeafe; display:none;" />
+          <img id="auth-avatar" src="" alt="" style="width:46px; height:46px; border-radius:50%; object-fit:cover; display:none;" />
+          <div id="auth-avatar-fallback" class="sv-chip-fallback sv-chip-fallback-lg" style="width:46px; height:46px;">U</div>
           <div style="min-width:0; flex:1;">
-            <div id="auth-name" style="font-weight:800; font-size:15px;"></div>
-            <div id="auth-email" class="sv-muted" style="font-size:13px; overflow:hidden; text-overflow:ellipsis;"></div>
+            <div id="auth-name" style="font-weight:800; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+            <div id="auth-email" class="sv-muted" style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
           </div>
         </div>
       </div>
@@ -52,13 +62,21 @@
   </main>
 
   <script type="module">
-    import { SITE_CONFIG, signInWithGoogle, signOutUser, syncUserProfile } from "./app.js";
+    import {
+      SITE_CONFIG,
+      signInWithGoogle,
+      completeGoogleRedirectIfAny,
+      signOutUser,
+      syncUserProfile,
+      applyAvatarWithFallback
+    } from "./app.js";
     import { mountLayout, showToast } from "./layout.js";
 
     document.getElementById("site-title").textContent = SITE_CONFIG.siteName || "SkyVault";
 
     const accountBox = document.getElementById("account-box");
     const avatarEl = document.getElementById("auth-avatar");
+    const avatarFallback = document.getElementById("auth-avatar-fallback");
     const nameEl = document.getElementById("auth-name");
     const emailEl = document.getElementById("auth-email");
     const loginBtn = document.getElementById("google-login-btn");
@@ -77,10 +95,14 @@
       statusAlert.textContent = msg;
     }
 
+    completeGoogleRedirectIfAny().then((redirectedUser) => {
+      if (redirectedUser) window.location.href = "./my-files.html";
+    });
+
     mountLayout({
       activePage: "",
       requireAuth: false,
-      onAuth: async (user) => {
+      onAuth: async (user, meta = {}) => {
         if (!user) {
           accountBox.style.display = "none";
           myFilesLink.style.display = "none";
@@ -90,18 +112,16 @@
           return;
         }
 
+        const displayName = meta.profile?.name || user.displayName || "مستخدم SkyVault";
+        const photoUrl = meta.profile?.photoURL || user.photoURL || "";
+
         accountBox.style.display = "block";
         myFilesLink.style.display = "inline-flex";
         logoutBtn.style.display = "inline-flex";
         loginLabel.textContent = "تبديل حساب Google";
-        nameEl.textContent = user.displayName || "مستخدم SkyVault";
+        nameEl.textContent = displayName;
         emailEl.textContent = user.email || "";
-        if (user.photoURL) {
-          avatarEl.src = user.photoURL;
-          avatarEl.style.display = "block";
-        } else {
-          avatarEl.style.display = "none";
-        }
+        applyAvatarWithFallback(avatarEl, avatarFallback, photoUrl, displayName);
 
         try {
           await syncUserProfile(user);
@@ -114,14 +134,20 @@
 
     loginBtn.addEventListener("click", async () => {
       loginBtn.disabled = true;
-      setAlert("جاري فتح نافذة Google...", "info");
+      setAlert("جاري فتح تسجيل الدخول عبر Google...", "info");
       try {
         const cred = await signInWithGoogle();
-        await syncUserProfile(cred.user);
-        showToast("تم تسجيل الدخول بنجاح.", "success");
-        window.location.href = "./my-files.html";
+        if (cred?.user) {
+          await syncUserProfile(cred.user);
+          showToast("تم تسجيل الدخول بنجاح.", "success");
+          window.location.href = "./my-files.html";
+        }
       } catch (err) {
-        setAlert("فشل تسجيل الدخول: " + err.message, "error");
+        if (err?.code === "auth/popup-closed-by-user") {
+          setAlert("تم إغلاق نافذة Google قبل إتمام الدخول.", "info");
+        } else {
+          setAlert("فشل تسجيل الدخول: " + err.message, "error");
+        }
       } finally {
         loginBtn.disabled = false;
       }

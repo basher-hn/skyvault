@@ -1,4 +1,4 @@
-const CACHE_NAME = "skyvault-v7";
+const CACHE_NAME = "skyvault-v8";
 
 const CORE_ASSETS = [
   "./",
@@ -13,11 +13,16 @@ const CORE_ASSETS = [
   "./privacy.html",
   "./terms.html",
   "./404.html",
+  "./offline.html",
   "./config.js",
   "./app.js",
   "./layout.js",
   "./style.css",
-  "./manifest.json"
+  "./manifest.json",
+  "./favicon.ico",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -52,32 +57,38 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // استراتيجية Network-First للصفحات مع حماية من تخزين أخطاء 404 والروابط المتكررة ذات Query
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(async () => (await caches.match(req)) || (await caches.match("./404.html")))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type === "basic" && !url.search) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(async () => {
+          const cachedExact = await caches.match(req);
+          if (cachedExact) return cachedExact;
+          const cachedPath = await caches.match(url.pathname);
+          if (cachedPath) return cachedPath;
+          return (await caches.match("./offline.html")) || (await caches.match("./404.html"));
+        })
+    );
+    return;
+  }
 
-      return cached || networkFetch;
-    })
+  // للأصول المحلية (CSS / JS / Icons): Network-First للحصول على التحديثات فوراً مع Fallback سريع للكاش
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

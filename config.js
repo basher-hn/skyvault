@@ -1,9 +1,14 @@
 export const SITE_CONFIG = {
   siteName: "SkyVault",
-  tagline: "Private Cloud & Image Host",
-  maxFileSizeMB: 100,
+  tagline: "سحابة خاصة واستضافة ملفات وصور فائقة السرعة",
+  // الخطة المجانية في Supabase تدعم حتى 50 MB للملف الواحد.
+  // يمكنك رفعها إلى 100 MB إذا كنت على خطة Pro أو بعد التحويل إلى Firebase Storage.
+  maxFileSizeMB: 50,
   allowPublicShareLinks: true,
-  adminEmail: "hejjrs2@gmail.com"
+  countdownSeconds: 8,
+  adminEmail: "hejjrs2@gmail.com",
+  // مزود التخزين: "supabase" (الافتراضي الحالي) أو "firebase" (موصى به لأعلى أمان مع Firebase Auth)
+  storageProvider: "supabase"
 };
 
 export const FIREBASE_CONFIG = {

@@ -4,17 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
+  <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — الملف الشخصي</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <main class="sv-main sv-main-narrow">
-    <!-- Deluxe Profile Hero Card -->
     <section class="sv-profile-shell">
       <div class="sv-profile-cover">
         <div class="sv-profile-cover-actions">
-          <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./edit-profile.html" style="background:rgba(255,255,255,0.92);">
+          <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./edit-profile.html">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -47,13 +55,11 @@
           </div>
         </div>
 
-        <!-- Bio Box -->
         <div class="sv-profile-bio">
           <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:3px;">النبذة التعريفية</div>
           <div id="bio">لا توجد نبذة بعد — يمكنك إضافة نبذة من صفحة تعديل الملف الشخصي.</div>
         </div>
 
-        <!-- Profile Stats -->
         <div class="sv-stats-grid" style="margin-bottom:18px;">
           <div class="sv-stat-card">
             <div class="sv-stat-icon" aria-hidden="true">
@@ -92,7 +98,6 @@
           </div>
         </div>
 
-        <!-- Storage Breakdown Meter -->
         <div class="sv-card-flat" style="background:var(--surface-soft);">
           <div class="sv-row" style="justify-content:space-between;">
             <strong style="font-size:14px;">توزيع ملفاتك السحابية</strong>
@@ -112,7 +117,6 @@
       </div>
     </section>
 
-    <!-- Recent Uploads Inside Profile -->
     <section class="sv-card">
       <div class="sv-row" style="justify-content:space-between; margin-bottom:14px;">
         <h2 style="font-size:18px; font-weight:800;">آخر ملفاتك المرفوعة</h2>
@@ -120,7 +124,8 @@
       </div>
 
       <div id="recent-grid" class="sv-files-grid">
-        <div class="sv-empty" style="padding:28px;">جاري جلب آخر الملفات...</div>
+        <div class="sv-skeleton-card"></div>
+        <div class="sv-skeleton-card"></div>
       </div>
     </section>
   </main>
@@ -131,7 +136,8 @@
       watchUserFiles,
       formatFileSize,
       formatDate,
-      isImageExtension
+      isImageExtension,
+      applyAvatarWithFallback
     } from "./app.js";
     import { mountLayout } from "./layout.js";
 
@@ -144,7 +150,11 @@
 
       const recent = items.slice(0, 4);
       if (!recent.length) {
-        grid.innerHTML = '<div class="sv-empty" style="padding:28px;">لم ترفع أي ملفات بعد — ابدأ من مركز الرفع!</div>';
+        const empty = document.createElement("div");
+        empty.className = "sv-empty";
+        empty.style.padding = "28px";
+        empty.textContent = "لم ترفع أي ملفات بعد — ابدأ من مركز الرفع!";
+        grid.appendChild(empty);
         return;
       }
 
@@ -165,16 +175,30 @@
           img.loading = "lazy";
           media.appendChild(img);
         } else {
-          media.innerHTML = `<div class="sv-file-type-box sv-type-default"><span>${(item.ext || "FILE").toUpperCase()}</span></div>`;
+          const box = document.createElement("div");
+          box.className = "sv-file-type-box sv-type-default";
+          const span = document.createElement("span");
+          span.textContent = (item.ext || "FILE").toUpperCase();
+          box.appendChild(span);
+          media.appendChild(box);
         }
 
         const body = document.createElement("div");
         body.className = "sv-file-body";
-        body.innerHTML = `
-          <div class="sv-file-name"></div>
-          <div class="sv-file-meta"><span>${formatFileSize(item.size || 0)}</span><span>${formatDate(item.createdAt)}</span></div>
-        `;
-        body.querySelector(".sv-file-name").textContent = item.name || "ملف";
+        const nameEl = document.createElement("div");
+        nameEl.className = "sv-file-name";
+        nameEl.textContent = item.name || "ملف";
+        const metaEl = document.createElement("div");
+        metaEl.className = "sv-file-meta";
+        const s1 = document.createElement("span");
+        s1.textContent = formatFileSize(item.size || 0);
+        const s2 = document.createElement("span");
+        s2.textContent = formatDate(item.createdAt);
+        metaEl.appendChild(s1);
+        metaEl.appendChild(s2);
+
+        body.appendChild(nameEl);
+        body.appendChild(metaEl);
 
         card.appendChild(media);
         card.appendChild(body);
@@ -188,7 +212,7 @@
       onAuth: async (user, meta = {}) => {
         if (!user) return;
 
-        const data = (await getUserProfile(user.uid)) || {};
+        const data = meta.profile || (await getUserProfile(user.uid)) || {};
         const displayName = data.name || user.displayName || "مستخدم SkyVault";
         document.getElementById("name").textContent = displayName;
         document.getElementById("email").textContent = data.email || user.email || "";
@@ -198,18 +222,12 @@
           ? `عضو منذ ${formatDate(data.createdAt)}`
           : "";
 
-        const photo = data.photoURL || user.photoURL || "";
-        const avatar = document.getElementById("avatar");
-        const fallback = document.getElementById("avatar-fallback");
-        if (photo) {
-          avatar.src = photo;
-          avatar.style.display = "block";
-          fallback.style.display = "none";
-        } else {
-          fallback.textContent = displayName.charAt(0).toUpperCase();
-          fallback.style.display = "grid";
-          avatar.style.display = "none";
-        }
+        applyAvatarWithFallback(
+          document.getElementById("avatar"),
+          document.getElementById("avatar-fallback"),
+          data.photoURL || user.photoURL || "",
+          displayName
+        );
 
         if (meta.isAdmin) {
           document.getElementById("admin-badge").style.display = "inline-flex";
@@ -217,45 +235,52 @@
         }
 
         if (unsub) unsub();
-        unsub = watchUserFiles(user.uid, (items) => {
-          let totalBytes = 0;
-          let imgBytes = 0;
-          let docBytes = 0;
-          let otherBytes = 0;
-          let imgCount = 0;
+        unsub = watchUserFiles(
+          user.uid,
+          (items) => {
+            let totalBytes = 0;
+            let imgBytes = 0;
+            let docBytes = 0;
+            let otherBytes = 0;
+            let imgCount = 0;
 
-          for (const f of items) {
-            const sz = f.size || 0;
-            const ext = (f.ext || "").toLowerCase();
-            totalBytes += sz;
-            if (isImageExtension(ext)) {
-              imgBytes += sz;
-              imgCount += 1;
-            } else if (DOC_EXTS.includes(ext)) {
-              docBytes += sz;
-            } else {
-              otherBytes += sz;
+            for (const f of items) {
+              const sz = f.size || 0;
+              const ext = (f.ext || "").toLowerCase();
+              totalBytes += sz;
+              if (isImageExtension(ext)) {
+                imgBytes += sz;
+                imgCount += 1;
+              } else if (DOC_EXTS.includes(ext)) {
+                docBytes += sz;
+              } else {
+                otherBytes += sz;
+              }
             }
+
+            document.getElementById("p-files").textContent = items.length;
+            document.getElementById("p-images").textContent = imgCount;
+            document.getElementById("p-size").textContent = formatFileSize(totalBytes);
+            document.getElementById("p-last-upload").textContent = items.length
+              ? `آخر رفع: ${formatDate(items[0].createdAt)}`
+              : "آخر رفع: —";
+
+            const denom = totalBytes || 1;
+            document.getElementById("seg-img").style.width = `${(imgBytes / denom) * 100}%`;
+            document.getElementById("seg-doc").style.width = `${(docBytes / denom) * 100}%`;
+            document.getElementById("seg-other").style.width = `${(otherBytes / denom) * 100}%`;
+
+            document.getElementById("leg-img").textContent = formatFileSize(imgBytes);
+            document.getElementById("leg-doc").textContent = formatFileSize(docBytes);
+            document.getElementById("leg-other").textContent = formatFileSize(otherBytes);
+
+            renderRecent(items);
+          },
+          () => {
+            const grid = document.getElementById("recent-grid");
+            grid.innerHTML = '<div class="sv-empty" style="padding:28px;">تعذر جلب الملفات.</div>';
           }
-
-          document.getElementById("p-files").textContent = items.length;
-          document.getElementById("p-images").textContent = imgCount;
-          document.getElementById("p-size").textContent = formatFileSize(totalBytes);
-          document.getElementById("p-last-upload").textContent = items.length
-            ? `آخر رفع: ${formatDate(items[0].createdAt)}`
-            : "آخر رفع: —";
-
-          const denom = totalBytes || 1;
-          document.getElementById("seg-img").style.width = `${(imgBytes / denom) * 100}%`;
-          document.getElementById("seg-doc").style.width = `${(docBytes / denom) * 100}%`;
-          document.getElementById("seg-other").style.width = `${(otherBytes / denom) * 100}%`;
-
-          document.getElementById("leg-img").textContent = formatFileSize(imgBytes);
-          document.getElementById("leg-doc").textContent = formatFileSize(docBytes);
-          document.getElementById("leg-other").textContent = formatFileSize(otherBytes);
-
-          renderRecent(items);
-        });
+        );
       }
     });
   </script>

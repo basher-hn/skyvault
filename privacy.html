@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="SkyVault — منصة تخزين سحابي ومشاركة ملفات وصور سريعة وآمنة." />
   <title>SkyVault — سياسة الخصوصية</title>
+  <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -26,12 +34,12 @@
 
       <section>
         <h2 style="font-size:18px; margin-bottom:6px;">2. تخزين الملفات والمشاركة</h2>
-        <p id="storage-info" class="sv-muted">تُرفع الملفات إلى Supabase Storage وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها تكون متاحة عبر صفحة المشاركة.</p>
+        <p id="storage-info" class="sv-muted">تُحفظ الملفات في التخزين السحابي وتُحفظ بياناتها الوصفية في Firebase. يمكنك التحكم بتفعيل أو إيقاف صفحة المشاركة العامة لكل ملف في أي وقت.</p>
       </section>
 
       <section>
         <h2 style="font-size:18px; margin-bottom:6px;">3. الصلاحيات والحماية</h2>
-        <p class="sv-muted">تُقيّد قراءة وكتابة بيانات المستخدمين وملفاتهم بقواعد وصول تعتمد على هوية المستخدم، مع صلاحيات إشراف مخصصة لحساب الإدارة.</p>
+        <p class="sv-muted">تُقيّد قراءة وكتابة بيانات المستخدمين وملفاتهم بقواعد وصول تعتمد على هوية المستخدم، مع منع الصيغ التنفيذية الضارة وصلاحيات إشراف مخصصة لحساب الإدارة.</p>
       </section>
 
       <section>
@@ -52,9 +60,13 @@
 
     mountLayout({ activePage: "", requireAuth: false });
 
+    const providerLabel = (SITE_CONFIG.storageProvider || "supabase") === "firebase"
+      ? "Firebase Storage"
+      : `Supabase Storage (باكت ${SUPABASE_CONFIG.bucketName})`;
+
     document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — سياسة الخصوصية`;
     document.getElementById("storage-info").textContent =
-      `تُرفع الملفات إلى Supabase Storage ضمن باكت ${SUPABASE_CONFIG.bucketName}، وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها تكون متاحة عبر صفحة المشاركة.`;
+      `تُرفع الملفات إلى ${providerLabel}، وتُحفظ بياناتها الوصفية في Firebase. الملفات التي تختار نشر رابط مشاركة عام لها تكون متاحة عبر صفحة المشاركة، ويمكنك إيقاف المشاركة في أي وقت.`;
     document.getElementById("contact-info").textContent =
       `للاستفسار أو طلب إزالة بيانات، يمكنك التواصل عبر البريد: ${SITE_CONFIG.adminEmail}.`;
   </script>

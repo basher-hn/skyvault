@@ -3,8 +3,48 @@ import {
   isAdminEmail,
   signOutUser,
   watchAuth,
+  getUserProfile,
+  getCachedProfile,
+  applyAvatarWithFallback,
   registerServiceWorker
 } from "./app.js";
+
+const THEME_KEY = "sv_theme";
+
+export function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {}
+  const prefersDark =
+    window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  updateMetaThemeColor(theme);
+  return theme;
+}
+
+function updateMetaThemeColor(theme) {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", theme === "dark" ? "#0f172a" : "#2563eb");
+  }
+}
+
+export function toggleTheme() {
+  const curr = document.documentElement.getAttribute("data-theme") || "light";
+  const next = curr === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch {}
+  updateMetaThemeColor(next);
+  document.querySelectorAll("[data-sv-theme-toggle]").forEach((btn) => {
+    btn.setAttribute("aria-label", next === "dark" ? "التبديل للوضع الفاتح" : "التبديل للوضع الداكن");
+    btn.setAttribute("title", next === "dark" ? "الوضع الفاتح" : "الوضع الداكن");
+  });
+  return next;
+}
 
 export function showToast(message, type = "info") {
   let stack = document.getElementById("sv-toast-stack");
@@ -12,6 +52,7 @@ export function showToast(message, type = "info") {
     stack = document.createElement("div");
     stack.id = "sv-toast-stack";
     stack.className = "sv-toast-stack";
+    stack.setAttribute("aria-live", "polite");
     document.body.appendChild(stack);
   }
   const el = document.createElement("div");
@@ -21,9 +62,10 @@ export function showToast(message, type = "info") {
 
   setTimeout(() => {
     el.style.opacity = "0";
-    el.style.transition = "opacity 0.22s ease";
+    el.style.transform = "translateY(8px)";
+    el.style.transition = "opacity 0.22s ease, transform 0.22s ease";
     setTimeout(() => el.remove(), 240);
-  }, 3200);
+  }, 3400);
 }
 
 export function mountLayout({
@@ -32,6 +74,7 @@ export function mountLayout({
   requireAdmin = false,
   onAuth = null
 } = {}) {
+  initTheme();
   registerServiceWorker();
 
   const siteName = SITE_CONFIG.siteName || "SkyVault";
@@ -63,20 +106,30 @@ export function mountLayout({
             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
           </svg>
         </span>
-        <span>${siteName}</span>
+        <span data-sv-brand-text></span>
       </a>
 
-      <nav class="sv-nav">${renderLinks()}</nav>
+      <nav class="sv-nav" aria-label="التنقل الرئيسي">${renderLinks()}</nav>
 
       <div class="sv-header-right">
+        <button type="button" class="sv-icon-btn" data-sv-theme-toggle aria-label="تبديل المظهر" title="تبديل المظهر">
+          <svg class="sv-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg class="sv-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
         <a href="./profile.html" class="sv-user-chip" data-sv-user-chip style="display:none;">
-          <img data-sv-avatar src="" alt="" />
+          <img data-sv-avatar src="" alt="" style="display:none;" />
+          <span class="sv-chip-fallback" data-sv-avatar-fallback>U</span>
           <span data-sv-username></span>
         </a>
-        <a href="./auth.html" class="sv-btn sv-btn-sm" data-sv-login-btn>تسجيل الدخول</a>
+        <a href="./auth.html" class="sv-btn sv-btn-sm sv-login-desktop" data-sv-login-btn>تسجيل الدخول</a>
         <button type="button" class="sv-btn sv-btn-secondary sv-btn-sm sv-logout-desktop" data-sv-logout style="display:none;">خروج</button>
-        <button type="button" class="sv-menu-btn" data-sv-menu-toggle aria-label="القائمة">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <button type="button" class="sv-menu-btn" data-sv-menu-toggle aria-label="القائمة" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
@@ -84,17 +137,26 @@ export function mountLayout({
     </div>
 
     <div class="sv-mobile-menu" data-sv-mobile-menu>
+      <a href="./profile.html" class="sv-mobile-user" data-sv-mobile-user style="display:none;">
+        <img data-sv-mobile-avatar src="" alt="" style="display:none;" />
+        <span class="sv-chip-fallback sv-chip-fallback-lg" data-sv-mobile-avatar-fallback>U</span>
+        <div class="sv-mobile-user-info">
+          <div class="sv-mobile-user-name" data-sv-mobile-name></div>
+          <div class="sv-mobile-user-email" data-sv-mobile-email></div>
+        </div>
+      </a>
       ${renderLinks()}
       <a href="./auth.html" class="sv-btn sv-btn-sm" data-sv-login-mobile style="margin-top:6px;">تسجيل الدخول</a>
       <button type="button" class="sv-btn sv-btn-danger sv-btn-sm" data-sv-logout-mobile style="display:none; margin-top:6px;">تسجيل الخروج</button>
     </div>
   `;
+  header.querySelector("[data-sv-brand-text]").textContent = siteName;
 
   const footer = document.createElement("footer");
   footer.className = "sv-footer";
   footer.innerHTML = `
     <div class="sv-footer-inner">
-      <div>© ${new Date().getFullYear()} ${siteName} — سحابة خاصة ورفع ملفات سريع</div>
+      <div data-sv-copy></div>
       <div class="sv-footer-links">
         <a href="./privacy.html">الخصوصية</a>
         <a href="./terms.html">الشروط</a>
@@ -102,13 +164,39 @@ export function mountLayout({
       </div>
     </div>
   `;
+  footer.querySelector("[data-sv-copy]").textContent =
+    `© ${new Date().getFullYear()} ${siteName} — سحابة خاصة ورفع ملفات سريع`;
 
   document.body.prepend(header);
   document.body.appendChild(footer);
 
   const mobileMenu = header.querySelector("[data-sv-mobile-menu]");
-  header.querySelector("[data-sv-menu-toggle]").addEventListener("click", () => {
-    mobileMenu.classList.toggle("open");
+  const menuBtn = header.querySelector("[data-sv-menu-toggle]");
+
+  const closeMenu = () => {
+    mobileMenu.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  };
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = mobileMenu.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  // إغلاق القائمة عند الضغط خارج الهيدر أو زر Escape
+  document.addEventListener("click", (e) => {
+    if (mobileMenu.classList.contains("open") && !header.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+
+  header.querySelector("[data-sv-theme-toggle]").addEventListener("click", () => {
+    toggleTheme();
   });
 
   const handleLogout = async () => {
@@ -119,10 +207,34 @@ export function mountLayout({
   header.querySelector("[data-sv-logout]").addEventListener("click", handleLogout);
   header.querySelector("[data-sv-logout-mobile]").addEventListener("click", handleLogout);
 
-  watchAuth((user) => {
+  function paintUserIdentity(user, profile) {
+    const fullName = profile?.name || user.displayName || user.email || "حسابي";
+    const firstName = fullName.trim().split(/\s+/)[0];
+    const photoUrl = profile?.photoURL || user.photoURL || "";
+
+    header.querySelector("[data-sv-username]").textContent = firstName;
+    applyAvatarWithFallback(
+      header.querySelector("[data-sv-avatar]"),
+      header.querySelector("[data-sv-avatar-fallback]"),
+      photoUrl,
+      fullName
+    );
+
+    header.querySelector("[data-sv-mobile-name]").textContent = fullName;
+    header.querySelector("[data-sv-mobile-email]").textContent = user.email || "";
+    applyAvatarWithFallback(
+      header.querySelector("[data-sv-mobile-avatar]"),
+      header.querySelector("[data-sv-mobile-avatar-fallback]"),
+      photoUrl,
+      fullName
+    );
+  }
+
+  watchAuth(async (user) => {
     const authLinks = header.querySelectorAll('[data-auth-only="1"]');
     const adminLinks = header.querySelectorAll('[data-admin-only="1"]');
     const userChip = header.querySelector("[data-sv-user-chip]");
+    const mobileUser = header.querySelector("[data-sv-mobile-user]");
     const loginBtn = header.querySelector("[data-sv-login-btn]");
     const loginMob = header.querySelector("[data-sv-login-mobile]");
     const logoutDesk = header.querySelector("[data-sv-logout]");
@@ -132,6 +244,7 @@ export function mountLayout({
       authLinks.forEach((el) => (el.style.display = "none"));
       adminLinks.forEach((el) => (el.style.display = "none"));
       userChip.style.display = "none";
+      mobileUser.style.display = "none";
       logoutDesk.style.display = "none";
       logoutMob.style.display = "none";
       loginBtn.style.display = "inline-flex";
@@ -141,7 +254,7 @@ export function mountLayout({
         window.location.href = "./auth.html";
         return;
       }
-      if (onAuth) onAuth(null);
+      if (onAuth) onAuth(null, { isAdmin: false, profile: null });
       return;
     }
 
@@ -153,22 +266,26 @@ export function mountLayout({
     logoutDesk.style.display = "inline-flex";
     logoutMob.style.display = "inline-flex";
     userChip.style.display = "inline-flex";
+    mobileUser.style.display = "flex";
 
-    header.querySelector("[data-sv-username]").textContent =
-      (user.displayName || user.email || "حسابي").split(" ")[0];
+    // عرض فوري من الكاش المحلي إن وجد لمنع الوميض ثم تحديث حي من قاعدة البيانات
+    const cached = getCachedProfile();
+    const initialProfile = cached && cached.uid === user.uid ? cached : null;
+    paintUserIdentity(user, initialProfile);
 
-    const avatar = header.querySelector("[data-sv-avatar]");
-    if (user.photoURL) {
-      avatar.src = user.photoURL;
-      avatar.style.display = "block";
-    } else {
-      avatar.style.display = "none";
-    }
+    let liveProfile = initialProfile;
+    try {
+      const fetched = await getUserProfile(user.uid);
+      if (fetched) {
+        liveProfile = fetched;
+        paintUserIdentity(user, liveProfile);
+      }
+    } catch {}
 
     if (requireAdmin && !admin) {
       showToast("هذه الصفحة مخصصة للأدمن فقط.", "error");
     }
 
-    if (onAuth) onAuth(user, { isAdmin: admin });
+    if (onAuth) onAuth(user, { isAdmin: admin, profile: liveProfile });
   });
 }
