@@ -1,1 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyVault — تفاصيل الملف</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 20px; display: grid; gap: 14px; }
+    img.preview { width: 100%; max-height: 420px; object-fit: contain; border-radius: 10px; background: #0b1020; }
+    .muted { color: #9fb0cc; font-size: 13px; word-break: break-all; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, a.btn {
+      border: 0; border-radius: 9px; padding: 10px 14px; font-weight: 600;
+      cursor: pointer; color: #fff; background: #2563eb; text-decoration: none; font-size: 14px;
+    }
+    a.btn.secondary, button.secondary { background: #263554; }
+    #status { color: #fbbf24; font-size: 14px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <a class="btn secondary" href="./my-files.html">رجوع إلى ملفاتي</a>
+      </div>
+      <div id="preview-box"></div>
+      <h2 id="file-name" style="margin:0;">جاري التحميل...</h2>
+      <div id="file-meta" class="muted"></div>
+      <div id="file-url" class="muted"></div>
+      <div class="row">
+        <button id="copy-direct" class="secondary" type="button">نسخ الرابط المباشر</button>
+        <button id="copy-share" class="secondary" type="button">نسخ رابط المشاركة</button>
+        <a id="download-btn" class="btn" href="#" target="_blank" rel="noopener">تحميل الملف</a>
+      </div>
+      <div id="status"></div>
+    </div>
+  </div>
 
+  <script type="module">
+    import { FIREBASE_CONFIG } from "./config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getDatabase, ref, get, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const fileId = params.get("id");
+    const isSharedMode = params.get("shared") === "1";
+
+    const IMAGE_EXTS = ["png", "jpg", "jpeg", "webp", "gif", "svg"];
+    const statusEl = document.getElementById("status");
+    const previewBox = document.getElementById("preview-box");
+    const nameEl = document.getElementById("file-name");
+    const metaEl = document.getElementById("file-meta");
+    const urlEl = document.getElementById("file-url");
+    const downloadBtn = document.getElementById("download-btn");
+
+    let currentData = null;
+
+    function formatSize(bytes = 0) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function renderFile(data) {
+      currentData = data;
+      nameEl.textContent = data.name || "ملف";
+      metaEl.textContent = `النوع: ${data.ext || "-"} • الحجم: ${formatSize(data.size)} • المالك: ${data.ownerName || "-"}`;
+      urlEl.textContent = data.publicUrl || "";
+      downloadBtn.href = data.publicUrl || "#";
+
+      previewBox.innerHTML = "";
+      if (IMAGE_EXTS.includes((data.ext || "").toLowerCase()) && data.publicUrl) {
+        const img = document.createElement("img");
+        img.className = "preview";
+        img.src = data.publicUrl;
+        img.alt = data.name || "";
+        previewBox.appendChild(img);
+      }
+    }
+
+    async function loadSharedFile() {
+      if (!fileId) {
+        nameEl.textContent = "معرّف الملف غير موجود";
+        return;
+      }
+      const snap = await get(ref(db, `shared/${fileId}`));
+      if (!snap.exists()) {
+        nameEl.textContent = "الملف غير متاح للعرض العام";
+        return;
+      }
+      renderFile(snap.val());
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      try {
+        if (!fileId) {
+          nameEl.textContent = "معرّف الملف غير موجود";
+          return;
+        }
+        if (isSharedMode || !user) {
+          await loadSharedFile();
+          return;
+        }
+        const ownSnap = await get(ref(db, `userFiles/${user.uid}/${fileId}`));
+        if (ownSnap.exists()) {
+          renderFile(ownSnap.val());
+          return;
+        }
+        await loadSharedFile();
+      } catch (err) {
+        statusEl.textContent = "خطأ في الجلب: " + err.message;
+      }
+    });
+
+    document.getElementById("copy-direct").addEventListener("click", async () => {
+      if (!currentData?.publicUrl) return;
+      await navigator.clipboard.writeText(currentData.publicUrl);
+      statusEl.textContent = "تم نسخ الرابط المباشر.";
+    });
+
+    document.getElementById("copy-share").addEventListener("click", async () => {
+      if (!fileId) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(fileId)}&shared=1`;
+      await navigator.clipboard.writeText(shareUrl);
+      statusEl.textContent = "تم نسخ رابط المشاركة.";
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      if (!fileId) return;
+      try {
+        const sharedRef = ref(db, `shared/${fileId}`);
+        const snap = await get(sharedRef);
+        if (snap.exists()) {
+          await runTransaction(ref(db, `shared/${fileId}/downloads`), (curr) => (curr || 0) + 1);
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
