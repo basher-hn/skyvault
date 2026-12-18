@@ -1,1 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyVault — 404 الصفحة غير موجودة</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="wrap" style="min-height:85vh; display:grid; place-items:center;">
+    <main class="card" style="max-width:520px; width:100%; text-align:center; display:grid; gap:14px;">
+      <div style="font-size:48px; font-weight:800; color:#60a5fa; line-height:1;">404</div>
+      <h1 id="site-title" style="margin:0; font-size:24px;">الصفحة غير موجودة</h1>
+      <p class="muted" style="margin:0; line-height:1.7;">
+        الرابط الذي حاولت الوصول إليه غير متوفر أو تم نقله.
+      </p>
+      <div id="requested-path" class="status" style="font-size:13px;"></div>
+      <div class="row" style="justify-content:center; padding-top:4px;">
+        <a class="btn" href="./index.html">العودة للرئيسية</a>
+        <a class="btn secondary" href="./my-files.html">ملفاتي</a>
+        <a class="btn secondary" href="./contact.html">تواصل معنا</a>
+      </div>
+    </main>
+  </div>
 
+  <script type="module">
+    import { SITE_CONFIG } from "./config.js";
+    document.title = `${SITE_CONFIG.siteName} — 404`;
+    document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — الصفحة غير موجودة`;
+    document.getElementById("requested-path").textContent = `المسار: ${window.location.pathname}`;
+  </script>
+</body>
+</html>
