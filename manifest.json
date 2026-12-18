@@ -1,1 +1,20 @@
-
+{
+  "name": "SkyVault — Private Cloud & Image Host",
+  "short_name": "SkyVault",
+  "description": "منصة تخزين سحابي ومشاركة ملفات وصور مبنية على Firebase وSupabase.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./index.html",
+      "sizes": "any",
+      "type": "text/html"
+    }
+  ]
+}
