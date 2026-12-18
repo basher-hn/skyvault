@@ -38,7 +38,7 @@
       cursor: pointer;
     }
     button:hover { background: #1d4ed8; }
-    #status { margin-top: 16px; font-size: 14px; color: #fbbf24; min-height: 20px; }
+    #status { margin-top: 16px; font-size: 14px; color: #fbbf24; min-height: 20px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -62,8 +62,7 @@
       getDatabase,
       ref,
       set,
-      get,
-      serverTimestamp
+      get
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     document.getElementById("site-title").textContent = SITE_CONFIG.siteName;
@@ -80,27 +79,35 @@
     async function syncUserProfile(user) {
       const userRef = ref(db, `users/${user.uid}`);
       const snap = await get(userRef);
-      const basePayload = {
-        uid: user.uid,
-        name: user.displayName || "User",
-        email: user.email || "",
-        bio: snap.exists() && typeof snap.val().bio === "string" ? snap.val().bio : "",
-        photoURL: user.photoURL || "",
-        updatedAt: serverTimestamp()
-      };
+      const now = Date.now();
+
+      const safeName = (user.displayName || "User").slice(0, 80);
+      const safeEmail = (user.email || "").slice(0, 120);
+      const safePhoto =
+        typeof user.photoURL === "string" &&
+        user.photoURL.length <= 500 &&
+        user.photoURL.startsWith("https://")
+          ? user.photoURL
+          : "";
 
       if (!snap.exists()) {
         await set(userRef, {
-          ...basePayload,
-          createdAt: serverTimestamp()
+          name: safeName,
+          email: safeEmail,
+          bio: "",
+          photoURL: safePhoto,
+          createdAt: now,
+          updatedAt: now
         });
       } else {
+        const prev = snap.val() || {};
         await set(userRef, {
-          ...snap.val(),
-          name: basePayload.name,
-          email: basePayload.email,
-          photoURL: basePayload.photoURL,
-          updatedAt: serverTimestamp()
+          name: safeName,
+          email: safeEmail,
+          bio: typeof prev.bio === "string" ? prev.bio.slice(0, 200) : "",
+          photoURL: safePhoto,
+          createdAt: typeof prev.createdAt === "number" ? prev.createdAt : now,
+          updatedAt: now
         });
       }
     }
@@ -110,7 +117,7 @@
         statusEl.textContent = "جاري تجهيز حسابك...";
         try {
           await syncUserProfile(user);
-          window.location.href = "./dashboard.html";
+          window.location.href = "./my-files.html";
         } catch (err) {
           statusEl.textContent = "تعذر حفظ بيانات الحساب: " + err.message;
         }
