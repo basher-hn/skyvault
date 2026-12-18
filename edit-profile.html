@@ -1,1 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyVault — تعديل الملف الشخصي</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1020; color: #e6edf7; padding: 20px; }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .card { background: #121a30; border: 1px solid #233154; border-radius: 14px; padding: 22px; display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; font-size: 14px; color: #cbd5e1; }
+    input, textarea {
+      width: 100%; border-radius: 9px; border: 1px solid #2b3e6b;
+      background: #0b1020; color: #e6edf7; padding: 11px 12px; font-size: 14px;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, a.btn {
+      border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 600;
+      cursor: pointer; color: #fff; background: #2563eb; text-decoration: none; font-size: 14px;
+    }
+    a.btn.secondary { background: #263554; }
+    #status { color: #fbbf24; font-size: 14px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <form id="profile-form" class="card">
+      <h2 style="margin:0;">تعديل الملف الشخصي</h2>
+      <label>
+        الاسم
+        <input id="name-input" type="text" maxlength="80" required />
+      </label>
+      <label>
+        النبذة التعريفية
+        <textarea id="bio-input" maxlength="200"></textarea>
+      </label>
+      <label>
+        رابط الصورة (اختياري، يبدأ بـ https://)
+        <input id="photo-input" type="url" maxlength="500" placeholder="https://..." />
+      </label>
+      <div class="row">
+        <button type="submit">حفظ التعديلات</button>
+        <a class="btn secondary" href="./profile.html">رجوع</a>
+      </div>
+      <div id="status"></div>
+    </form>
+  </div>
 
+  <script type="module">
+    import { FIREBASE_CONFIG } from "./config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const statusEl = document.getElementById("status");
+    const nameInput = document.getElementById("name-input");
+    const bioInput = document.getElementById("bio-input");
+    const photoInput = document.getElementById("photo-input");
+
+    let currentUser = null;
+    let existingCreatedAt = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "./index.html";
+        return;
+      }
+      currentUser = user;
+      const snap = await get(ref(db, `users/${user.uid}`));
+      const data = snap.exists() ? snap.val() : {};
+      nameInput.value = data.name || user.displayName || "";
+      bioInput.value = data.bio || "";
+      photoInput.value = data.photoURL || user.photoURL || "";
+      existingCreatedAt = typeof data.createdAt === "number" ? data.createdAt : Date.now();
+    });
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const name = nameInput.value.trim().slice(0, 80);
+      const bio = bioInput.value.trim().slice(0, 200);
+      const photoRaw = photoInput.value.trim().slice(0, 500);
+      const photoURL = photoRaw.startsWith("https://") ? photoRaw : "";
+
+      if (!name) {
+        statusEl.textContent = "الاسم مطلوب.";
+        return;
+      }
+
+      statusEl.textContent = "جاري الحفظ...";
+      try {
+        await set(ref(db, `users/${currentUser.uid}`), {
+          name,
+          email: (currentUser.email || "").slice(0, 120),
+          bio,
+          photoURL,
+          createdAt: existingCreatedAt || Date.now(),
+          updatedAt: Date.now()
+        });
+        statusEl.textContent = "تم حفظ التعديلات بنجاح.";
+      } catch (err) {
+        statusEl.textContent = "فشل الحفظ: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
