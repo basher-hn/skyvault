@@ -18,222 +18,169 @@
   <link rel="stylesheet" href="./style.css?v=4.1" />
   <style>
     /* =========================================================================
-       SkyVault — World-Class Profile Showcase (Scoped .svp-* Design System)
-       100% Compatible with style.css?v=4.1 • Light & Dark Mode • Mobile-First
+       SkyVault — Signature Profile Page (Fully Isolated .svp-* Styles)
+       Zero bleed from legacy .sv-profile-* rules • Crisp Mobile & Desktop
        ========================================================================= */
     :root {
-      --svp-surface: rgba(255, 255, 255, 0.88);
-      --svp-surface-solid: #ffffff;
-      --svp-surface-soft: rgba(241, 245, 249, 0.85);
-      --svp-surface-hover: rgba(226, 232, 240, 0.55);
+      --svp-card: rgba(255, 255, 255, 0.94);
+      --svp-card-solid: #ffffff;
+      --svp-soft: #f4f7fb;
+      --svp-soft-hover: #eaf0f8;
       --svp-border: rgba(15, 23, 42, 0.08);
-      --svp-border-strong: rgba(37, 99, 235, 0.28);
+      --svp-border-accent: rgba(37, 99, 235, 0.24);
       --svp-text: #0f172a;
       --svp-muted: #64748b;
       --svp-accent: #2563eb;
       --svp-accent-2: #0ea5e9;
-      --svp-accent-3: #6366f1;
-      --svp-accent-soft: rgba(37, 99, 235, 0.1);
-      --svp-success: #10b981;
-      --svp-purple: #8b5cf6;
-      --svp-amber: #f59e0b;
-      --svp-shadow: 0 18px 44px -20px rgba(15, 23, 42, 0.15), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
-      --svp-shadow-lg: 0 30px 70px -24px rgba(37, 99, 235, 0.22), 0 10px 26px -10px rgba(15, 23, 42, 0.1);
-      --svp-glass-bg: rgba(15, 23, 42, 0.56);
-      --svp-glass-border: rgba(255, 255, 255, 0.24);
+      --svp-accent-soft: rgba(37, 99, 235, 0.09);
       --svp-ring-bg: #ffffff;
-      --svp-radius-xl: 28px;
-      --svp-radius-lg: 22px;
-      --svp-radius-md: 16px;
+      --svp-shadow: 0 14px 36px -18px rgba(15, 23, 42, 0.16), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+      --svp-shadow-hero: 0 22px 54px -22px rgba(37, 99, 235, 0.22), 0 6px 18px -8px rgba(15, 23, 42, 0.08);
+      --svp-glass: rgba(15, 23, 42, 0.54);
+      --svp-glass-border: rgba(255, 255, 255, 0.24);
     }
 
     [data-theme="dark"] {
-      --svp-surface: rgba(15, 23, 42, 0.8);
-      --svp-surface-solid: #0f172a;
-      --svp-surface-soft: rgba(30, 41, 59, 0.72);
-      --svp-surface-hover: rgba(51, 65, 85, 0.58);
+      --svp-card: rgba(15, 23, 42, 0.88);
+      --svp-card-solid: #0f172a;
+      --svp-soft: rgba(30, 41, 59, 0.72);
+      --svp-soft-hover: rgba(51, 65, 85, 0.65);
       --svp-border: rgba(148, 163, 184, 0.14);
-      --svp-border-strong: rgba(56, 189, 248, 0.36);
+      --svp-border-accent: rgba(56, 189, 248, 0.34);
       --svp-text: #f8fafc;
       --svp-muted: #94a3b8;
       --svp-accent: #3b82f6;
       --svp-accent-2: #38bdf8;
-      --svp-accent-3: #818cf8;
       --svp-accent-soft: rgba(59, 130, 246, 0.16);
-      --svp-shadow: 0 22px 52px -20px rgba(0, 0, 0, 0.58), 0 4px 14px -4px rgba(0, 0, 0, 0.36);
-      --svp-shadow-lg: 0 34px 80px -26px rgba(37, 99, 235, 0.34), 0 12px 30px -10px rgba(0, 0, 0, 0.55);
-      --svp-glass-bg: rgba(2, 6, 23, 0.64);
-      --svp-glass-border: rgba(255, 255, 255, 0.16);
       --svp-ring-bg: #0f172a;
+      --svp-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.55), 0 3px 10px -3px rgba(0, 0, 0, 0.35);
+      --svp-shadow-hero: 0 26px 62px -22px rgba(37, 99, 235, 0.3), 0 8px 22px -8px rgba(0, 0, 0, 0.5);
+      --svp-glass: rgba(2, 6, 23, 0.62);
+      --svp-glass-border: rgba(255, 255, 255, 0.16);
     }
 
-    .svp-wrap {
+    .svp-page {
       position: relative;
-      max-width: 860px !important;
+      max-width: 820px !important;
       margin: 0 auto;
-      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* Ambient Luxury Aurora Backdrop */
-    .svp-ambient {
-      position: absolute;
-      inset: -48px -28px auto -28px;
-      height: 390px;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(58% 82% at 84% 12%, rgba(37, 99, 235, 0.18), transparent 70%),
-        radial-gradient(52% 72% at 14% 26%, rgba(14, 165, 233, 0.15), transparent 72%),
-        radial-gradient(42% 58% at 50% 0%, rgba(139, 92, 246, 0.12), transparent 76%);
-      filter: blur(26px);
-      opacity: 0.95;
-    }
-
-    .svp-wrap > *:not(.svp-ambient) {
-      position: relative;
-      z-index: 1;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* =========================================================================
-       Hero Profile Card
+       Hero Card
        ========================================================================= */
     .svp-hero {
-      border-radius: var(--svp-radius-xl) !important;
+      border-radius: 26px;
       overflow: hidden;
-      background: var(--svp-surface) !important;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--svp-border) !important;
-      box-shadow: var(--svp-shadow-lg) !important;
-      margin-bottom: 20px;
+      background: var(--svp-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--svp-border);
+      box-shadow: var(--svp-shadow-hero);
+      margin-bottom: 16px;
     }
 
-    .svp-cover-stage {
+    /* Cover Banner — Clean & Unobstructed */
+    .svp-cover-wrap {
       position: relative;
-      height: 224px;
       width: 100%;
+      height: 196px;
       overflow: hidden;
-      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 48%, #0ea5e9 100%);
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #0ea5e9 100%);
     }
 
-    .svp-cover-stage.drag-over::after {
-      content: "أفلت صورة الغلاف هنا لتحديثها فوراً";
+    .svp-cover-wrap.drag-over::after {
+      content: "أفلت صورة الغلاف هنا";
       position: absolute;
-      inset: 12px;
+      inset: 10px;
       z-index: 8;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 2px dashed rgba(255, 255, 255, 0.92);
       background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
     }
 
     .svp-cover-bg {
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 224px !important;
-      margin: 0 !important;
-      border-radius: 0 !important;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .svp-cover-stage:hover .svp-cover-bg {
-      transform: scale(1.025);
+    .svp-cover-wrap:hover .svp-cover-bg {
+      transform: scale(1.02);
     }
 
-    .svp-cover-vignette {
+    .svp-cover-fade {
       position: absolute;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background:
-        linear-gradient(180deg, rgba(2, 6, 23, 0.42) 0%, rgba(2, 6, 23, 0.05) 45%, rgba(2, 6, 23, 0.62) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(2, 6, 23, 0.14) 0%,
+        rgba(2, 6, 23, 0) 45%,
+        rgba(2, 6, 23, 0.36) 100%
+      );
     }
 
-    .svp-cover-brand-pill {
+    /* Compact sleek floating button on cover corner (never blocks cover art) */
+    .svp-cover-bar {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      z-index: 3;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: var(--svp-glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--svp-glass-border);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      pointer-events: none;
-    }
-
-    .svp-cover-brand-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
-    }
-
-    .svp-cover-actions {
-      position: absolute !important;
-      top: 16px !important;
-      left: 16px !important;
-      bottom: auto !important;
-      right: auto !important;
+      top: 12px;
+      left: 12px;
       z-index: 4;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .svp-glass-action {
+    .svp-cover-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: 13px;
-      background: var(--svp-glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--svp-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--svp-glass-border);
       color: #ffffff;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      line-height: 1;
+      transition: background 0.2s ease, transform 0.18s ease, opacity 0.2s ease;
     }
 
-    .svp-glass-action:hover:not(:disabled) {
+    .svp-cover-btn:hover:not(:disabled) {
       background: rgba(37, 99, 235, 0.9);
-      border-color: rgba(255, 255, 255, 0.45);
       transform: translateY(-1px);
       color: #ffffff;
     }
 
-    .svp-glass-action:disabled {
+    .svp-cover-btn:disabled {
       opacity: 0.72;
       cursor: wait;
     }
 
-    .svp-cover-spinner {
-      width: 13px;
-      height: 13px;
+    .svp-spinner {
+      width: 12px;
+      height: 12px;
       border: 2px solid rgba(255, 255, 255, 0.35);
       border-top-color: #ffffff;
       border-radius: 50%;
@@ -241,143 +188,137 @@
       animation: svpSpin 0.7s linear infinite;
     }
 
-    .svp-glass-action.is-loading .svp-cover-spinner {
+    .svp-cover-btn.is-loading .svp-spinner {
       display: inline-block;
     }
 
-    .svp-glass-action.is-loading .svp-cover-cam-icon {
+    .svp-cover-btn.is-loading .svp-cam-icon {
       display: none;
     }
 
     /* =========================================================================
-       Profile Body, Floating Avatar & Identity
+       Centered Identity Header (Mathematically Unbreakable on Mobile & Desktop)
        ========================================================================= */
     .svp-body {
-      position: relative;
-      padding: 0 24px 24px !important;
+      padding: 0 22px 22px;
     }
 
-    .svp-top {
+    .svp-identity {
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      margin-top: -58px;
-      margin-bottom: 20px;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: -54px;
       position: relative;
       z-index: 3;
-      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
 
-    .svp-identity-cluster {
-      display: flex;
-      align-items: flex-end;
-      gap: 18px;
-      flex: 1;
-      min-width: 260px;
-    }
-
-    .svp-avatar-frame {
+    .svp-avatar-ring {
       position: relative;
-      width: 116px;
-      height: 116px;
-      flex-shrink: 0;
-      border-radius: 32px;
-      padding: 4px;
-      background: linear-gradient(135deg, var(--svp-accent), var(--svp-accent-2), var(--svp-accent-3));
-      box-shadow: 0 18px 40px -12px rgba(37, 99, 235, 0.55);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      padding: 3.5px;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #6366f1 100%);
+      box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.5);
       cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-bottom: 12px;
     }
 
-    .svp-avatar-frame:hover {
-      transform: translateY(-2px) scale(1.025);
+    .svp-avatar-ring:hover {
+      transform: translateY(-2px) scale(1.03);
     }
 
-    .svp-avatar-inner {
+    .svp-avatar-clip {
       width: 100%;
       height: 100%;
-      border-radius: 28px;
+      border-radius: 50%;
       overflow: hidden;
       background: var(--svp-ring-bg);
       border: 3.5px solid var(--svp-ring-bg);
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .svp-avatar-inner .sv-avatar-img {
+    .svp-avatar-img {
       width: 100% !important;
       height: 100% !important;
-      object-fit: cover;
-      border-radius: 0 !important;
+      object-fit: cover !important;
+      object-position: center !important;
       display: block;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
     }
 
-    .svp-avatar-inner .sv-avatar-fallback {
+    .svp-avatar-fallback {
       width: 100% !important;
       height: 100% !important;
-      border-radius: 0 !important;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
+      font-size: 36px;
       font-weight: 900;
       color: #ffffff;
       background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
     }
 
-    .svp-online-pulse {
+    .svp-status-dot {
       position: absolute;
       bottom: 4px;
       left: 4px;
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: #10b981;
       border: 3px solid var(--svp-ring-bg);
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
-      animation: svpPing 2.2s infinite;
-    }
-
-    .svp-identity-copy {
-      flex: 1;
-      min-width: 180px;
-      padding-top: 62px;
-    }
-
-    .svp-name-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+      animation: svpPing 2.4s infinite;
     }
 
     .svp-name {
-      margin: 0;
-      font-size: clamp(21px, 3.4vw, 27px);
+      margin: 0 0 6px;
+      font-size: clamp(21px, 4.4vw, 26px);
       font-weight: 900;
-      line-height: 1.2;
       color: var(--svp-text);
+      line-height: 1.25;
       letter-spacing: -0.015em;
       word-break: break-word;
     }
 
-    .svp-verified-tag {
+    .svp-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .svp-badge-brand {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 3px 10px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(14, 165, 233, 0.14));
-      border: 1px solid var(--svp-border-strong);
+      background: var(--svp-accent-soft);
+      border: 1px solid var(--svp-border-accent);
       color: var(--svp-accent);
       font-size: 11.5px;
       font-weight: 800;
     }
 
-    .svp-admin-tag {
+    .svp-badge-admin {
       display: none;
       align-items: center;
       gap: 5px;
@@ -387,390 +328,348 @@
       color: #ffffff;
       font-size: 11.5px;
       font-weight: 800;
-      box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.65);
+      box-shadow: 0 6px 14px -6px rgba(234, 88, 12, 0.6);
     }
 
-    .svp-meta-pills {
+    .svp-meta-row {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .svp-meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 10px;
-      background: var(--svp-surface-soft);
-      border: 1px solid var(--svp-border);
-      color: var(--svp-muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      max-width: 100%;
-    }
-
-    .svp-email-btn {
-      font-family: inherit;
-      cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-    }
-
-    .svp-email-btn:hover {
-      border-color: var(--svp-border-strong);
-      color: var(--svp-accent);
-    }
-
-    .svp-email-text {
-      direction: ltr;
-      unicode-bidi: plaintext;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 240px;
-    }
-
-    /* CTA Buttons */
-    .svp-cta-group {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-      padding-top: 8px;
-    }
-
-    .svp-btn-primary {
-      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0ea5e9 100%);
-      background-size: 160% 160%;
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 800;
-      text-decoration: none;
-      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.7);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.3s ease;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--svp-muted);
+      font-weight: 600;
+      margin-bottom: 16px;
     }
 
-    .svp-btn-primary:hover {
-      transform: translateY(-2px);
-      background-position: 100% 0;
-      box-shadow: 0 14px 30px -10px rgba(37, 99, 235, 0.8);
-      color: #ffffff;
+    .svp-email-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--svp-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .svp-btn-soft {
+    .svp-email-copy:hover {
+      background: var(--svp-soft);
+      border-color: var(--svp-border);
+      color: var(--svp-accent);
+    }
+
+    .svp-email-val {
+      direction: ltr;
+      unicode-bidi: plaintext;
+    }
+
+    .svp-meta-sep {
+      opacity: 0.45;
+      display: none;
+    }
+
+    .svp-joined-item {
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Action Buttons Row */
+    .svp-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 480px;
+      flex-wrap: wrap;
+    }
+
+    .svp-btn-main {
+      flex: 1.25;
+      min-width: 126px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 9.5px 15px;
-      border-radius: 14px;
-      border: 1px solid var(--svp-border-strong);
-      background: var(--svp-accent-soft);
-      color: var(--svp-accent);
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0ea5e9 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.7);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .svp-btn-main:hover {
+      transform: translateY(-1.5px);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 26px -10px rgba(37, 99, 235, 0.8);
+      color: #ffffff;
+    }
+
+    .svp-btn-sec {
+      flex: 1;
+      min-width: 112px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1px solid var(--svp-border);
+      background: var(--svp-soft);
+      color: var(--svp-text);
+      font-family: inherit;
       font-size: 13px;
       font-weight: 800;
       text-decoration: none;
-      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
     }
 
-    .svp-btn-soft:hover {
-      background: var(--svp-accent);
-      color: #ffffff;
+    .svp-btn-sec:hover {
+      background: var(--svp-soft-hover);
+      border-color: var(--svp-border-accent);
+      color: var(--svp-accent);
       transform: translateY(-1px);
     }
 
-    /* =========================================================================
-       Smart Bio Showcase
-       ========================================================================= */
-    .svp-bio-card {
-      position: relative;
-      padding: 16px 18px;
-      border-radius: 18px;
-      background: var(--svp-surface-soft);
-      border: 1px solid var(--svp-border);
-      margin-bottom: 18px;
+    .svp-btn-admin {
+      display: none;
+      border-color: var(--svp-border-accent);
+      background: var(--svp-accent-soft);
+      color: var(--svp-accent);
     }
 
-    .svp-bio-head {
+    /* =========================================================================
+       Smart Bio Card
+       ========================================================================= */
+    .svp-bio-box {
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: var(--svp-soft);
+      border: 1px solid var(--svp-border);
+      margin-bottom: 16px;
+    }
+
+    .svp-bio-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
-    .svp-bio-title {
+    .svp-bio-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--svp-accent);
     }
 
-    .svp-bio-edit-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .svp-bio-edit {
       font-size: 12px;
       font-weight: 700;
       color: var(--svp-muted);
       text-decoration: none;
-      padding: 3px 9px;
-      border-radius: 8px;
+      padding: 2px 8px;
+      border-radius: 7px;
       transition: background 0.18s ease, color 0.18s ease;
     }
 
-    .svp-bio-edit-link:hover {
+    .svp-bio-edit:hover {
       background: var(--svp-accent-soft);
       color: var(--svp-accent);
     }
 
-    .svp-bio-content .sv-bio-text {
-      font-size: 14.5px;
+    .svp-bio-text {
+      font-size: 14px;
       line-height: 1.75;
       color: var(--svp-text);
       white-space: pre-wrap;
       word-break: break-word;
+      unicode-bidi: plaintext;
     }
 
-    .svp-bio-content .sv-bio-text.is-empty {
+    .svp-bio-text.is-empty {
       color: var(--svp-muted);
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
-    .svp-bio-content .sv-bio-image-wrap {
+    .svp-bio-img-wrap {
       position: relative;
       margin-top: 12px;
-      border-radius: 15px;
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--svp-border);
       background: rgba(15, 23, 42, 0.04);
-      cursor: zoom-in;
       display: flex;
-      justify-content: center;
       align-items: center;
-      max-height: 290px;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      justify-content: center;
+      cursor: zoom-in;
+      max-height: 250px;
     }
 
-    [data-theme="dark"] .svp-bio-content .sv-bio-image-wrap {
+    [data-theme="dark"] .svp-bio-img-wrap {
       background: rgba(2, 6, 23, 0.45);
     }
 
-    .svp-bio-content .sv-bio-image-wrap:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.35);
-    }
-
-    .svp-bio-content .sv-bio-image-wrap img {
-      max-width: 100%;
-      max-height: 290px;
-      object-fit: contain;
+    .svp-bio-img-wrap img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
       display: block;
     }
 
-    .svp-bio-zoom-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.68);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
-    }
-
-    .svp-bio-content .sv-bio-image-wrap:hover .svp-bio-zoom-hint {
-      opacity: 1;
-    }
-
     /* =========================================================================
-       KPI Bento Stats Grid (4 Cards)
+       KPI Bento Grid (4 Crisp Cards)
        ========================================================================= */
-    .svp-stats-grid {
+    .svp-stats {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .svp-stat-card {
-      position: relative;
+    .svp-stat {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 15px 16px;
-      border-radius: 18px;
-      background: var(--svp-surface-soft);
+      gap: 8px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--svp-soft);
       border: 1px solid var(--svp-border);
-      overflow: hidden;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .svp-stat-card:hover {
+    .svp-stat:hover {
       transform: translateY(-2px);
-      border-color: var(--svp-border-strong);
-      box-shadow: 0 12px 26px -14px rgba(37, 99, 235, 0.28);
+      border-color: var(--svp-border-accent);
     }
 
-    .svp-stat-top {
+    .svp-stat-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .svp-stat-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+    .svp-stat-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--svp-muted);
+    }
+
+    .svp-stat-ic {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(37, 99, 235, 0.12);
+      background: rgba(37, 99, 235, 0.11);
       color: var(--svp-accent);
       flex-shrink: 0;
     }
 
-    .svp-stat-icon.sky {
-      background: rgba(14, 165, 233, 0.14);
-      color: #0284c7;
-    }
+    .svp-stat-ic.sky { background: rgba(14, 165, 233, 0.13); color: #0284c7; }
+    .svp-stat-ic.purple { background: rgba(139, 92, 246, 0.13); color: #7c3aed; }
+    .svp-stat-ic.green { background: rgba(16, 185, 129, 0.13); color: #059669; }
+    [data-theme="dark"] .svp-stat-ic.sky { color: #38bdf8; }
+    [data-theme="dark"] .svp-stat-ic.purple { color: #a78bfa; }
+    [data-theme="dark"] .svp-stat-ic.green { color: #34d399; }
 
-    [data-theme="dark"] .svp-stat-icon.sky {
-      color: #38bdf8;
-    }
-
-    .svp-stat-icon.green {
-      background: rgba(16, 185, 129, 0.14);
-      color: #059669;
-    }
-
-    [data-theme="dark"] .svp-stat-icon.green {
-      color: #34d399;
-    }
-
-    .svp-stat-icon.purple {
-      background: rgba(139, 92, 246, 0.14);
-      color: #7c3aed;
-    }
-
-    [data-theme="dark"] .svp-stat-icon.purple {
-      color: #a78bfa;
-    }
-
-    .svp-stat-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--svp-muted);
-    }
-
-    .svp-stat-value {
-      font-size: 22px;
+    .svp-stat-val {
+      font-size: 20px;
       font-weight: 900;
       color: var(--svp-text);
       line-height: 1.15;
-      letter-spacing: -0.02em;
     }
 
     /* =========================================================================
-       Cloud Storage Analytics Bar
+       Storage Analytics Strip
        ========================================================================= */
-    .svp-storage-card {
-      padding: 16px 18px;
-      border-radius: 18px;
-      background: var(--svp-surface-soft);
+    .svp-storage {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--svp-soft);
       border: 1px solid var(--svp-border);
     }
 
-    .svp-storage-head {
+    .svp-storage-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .svp-storage-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--svp-text);
     }
 
-    .svp-last-upload {
-      font-size: 12px;
+    .svp-last-up {
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--svp-muted);
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: var(--svp-surface-solid);
+      background: var(--svp-card-solid);
       border: 1px solid var(--svp-border);
     }
 
-    .svp-meter-track {
-      height: 11px;
+    .svp-meter {
+      height: 9px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.18);
       overflow: hidden;
       display: flex;
       gap: 2px;
-      padding: 2px;
-      margin-bottom: 12px;
+      padding: 1.5px;
+      margin-bottom: 10px;
     }
 
-    .svp-meter-seg {
+    .svp-seg {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .svp-meter-seg.img {
-      background: linear-gradient(90deg, #2563eb, #3b82f6);
-    }
+    .svp-seg.img { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+    .svp-seg.doc { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .svp-seg.other { background: linear-gradient(90deg, #8b5cf6, #a855f7); }
 
-    .svp-meter-seg.doc {
-      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
-    }
-
-    .svp-meter-seg.other {
-      background: linear-gradient(90deg, #8b5cf6, #a855f7);
-    }
-
-    .svp-legend-grid {
+    .svp-legend {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--svp-muted);
+      font-weight: 600;
     }
 
     .svp-legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-      color: var(--svp-muted);
-      font-weight: 600;
+      gap: 5px;
     }
 
     .svp-legend-item strong {
@@ -778,266 +677,239 @@
       font-weight: 800;
     }
 
-    .svp-legend-dot {
-      width: 9px;
-      height: 9px;
+    .svp-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .svp-legend-pct {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--svp-muted);
-      opacity: 0.85;
     }
 
     /* =========================================================================
        Collapsible Compact Files Vault
        ========================================================================= */
     .svp-vault {
-      border-radius: var(--svp-radius-lg) !important;
-      background: var(--svp-surface) !important;
+      border-radius: 22px;
+      background: var(--svp-card);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--svp-border) !important;
-      box-shadow: var(--svp-shadow) !important;
+      border: 1px solid var(--svp-border);
+      box-shadow: var(--svp-shadow);
       overflow: hidden;
     }
 
-    .svp-vault-header {
+    .svp-vault-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 18px 20px !important;
+      gap: 12px;
+      padding: 16px 18px;
       border: none;
       background: transparent;
       color: var(--svp-text);
       font-family: inherit;
       text-align: right;
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: background 0.18s ease;
     }
 
-    .svp-vault-header:hover {
-      background: var(--svp-surface-soft);
+    .svp-vault-btn:hover {
+      background: var(--svp-soft);
     }
 
-    .svp-vault-title-wrap {
+    .svp-vault-left {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 12px;
       min-width: 0;
     }
 
-    .svp-vault-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+    .svp-vault-ic {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(14, 165, 233, 0.14));
+      background: var(--svp-accent-soft);
       color: var(--svp-accent);
       flex-shrink: 0;
     }
 
     .svp-vault-title {
-      font-size: 16.5px;
+      font-size: 15.5px;
       font-weight: 900;
       color: var(--svp-text);
-      line-height: 1.25;
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
     .svp-vault-sub {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--svp-muted);
-      margin-top: 2px;
       font-weight: 600;
+      margin-top: 2px;
     }
 
-    .svp-count-pill {
+    .svp-count {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 28px;
-      height: 24px;
-      padding: 0 9px;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 8px;
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--svp-accent), var(--svp-accent-2));
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.7);
     }
 
-    .svp-chevron-box {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: var(--svp-surface-soft);
+    .svp-chev {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--svp-soft);
       border: 1px solid var(--svp-border);
       color: var(--svp-muted);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
+      transition: transform 0.25s ease, background 0.2s ease, color 0.2s ease;
     }
 
-    .svp-vault.open .svp-chevron-box {
+    .svp-vault.open .svp-chev {
       transform: rotate(180deg);
       background: var(--svp-accent-soft);
       color: var(--svp-accent);
-      border-color: var(--svp-border-strong);
     }
 
     .svp-vault-panel {
       display: none;
       border-top: 1px solid var(--svp-border);
-      padding: 14px 18px 18px;
+      padding: 14px 16px 16px;
     }
 
     .svp-vault.open .svp-vault-panel {
       display: block;
-      animation: svpFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .svp-vault-tools {
+    .svp-tools {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .svp-search-box {
-      position: relative;
+    .svp-search {
       flex: 1;
-      min-width: 190px;
-      display: flex;
-      align-items: center;
-    }
-
-    .svp-search-icon {
-      position: absolute;
-      right: 12px;
-      color: var(--svp-muted);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .svp-search-box .sv-input {
-      width: 100%;
-      padding: 9px 36px 9px 12px !important;
-      border-radius: 12px !important;
-      background: var(--svp-surface-soft) !important;
-      border: 1.5px solid var(--svp-border) !important;
-      color: var(--svp-text) !important;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--svp-soft);
+      border: 1.5px solid var(--svp-border);
+      color: var(--svp-text);
       font-family: inherit;
-      font-size: 13px !important;
+      font-size: 13px;
       font-weight: 600;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .svp-search-box .sv-input:focus {
+    .svp-search:focus {
       outline: none;
-      border-color: var(--svp-accent) !important;
-      box-shadow: 0 0 0 3px var(--svp-accent-soft);
+      border-color: var(--svp-accent);
+      background: var(--svp-card-solid);
     }
 
-    /* Category Filter Pills */
-    .svp-filter-chips {
+    .svp-all-link {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      background: var(--svp-accent-soft);
+      color: var(--svp-accent);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .svp-chips {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .svp-filter-chip {
-      padding: 5px 12px;
+    .svp-chip {
+      padding: 4px 11px;
       border-radius: 999px;
       border: 1px solid var(--svp-border);
-      background: var(--svp-surface-soft);
+      background: var(--svp-soft);
       color: var(--svp-muted);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
-    .svp-filter-chip:hover {
-      border-color: var(--svp-border-strong);
-      color: var(--svp-text);
-    }
-
-    .svp-filter-chip.active {
+    .svp-chip.active {
       background: var(--svp-accent);
       border-color: var(--svp-accent);
       color: #ffffff;
-      box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.7);
     }
 
-    /* Compact Uniform 40x40 Files List */
-    .svp-compact-list {
+    .svp-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 440px;
+      gap: 6px;
+      max-height: 400px;
       overflow-y: auto;
-      padding-left: 2px;
     }
 
-    .svp-compact-row {
+    .svp-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 9px 11px;
-      border-radius: 14px;
-      background: var(--svp-surface-soft);
+      gap: 11px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: var(--svp-soft);
       border: 1px solid transparent;
       text-decoration: none;
       color: var(--svp-text);
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: background 0.16s ease, border-color 0.16s ease;
     }
 
-    .svp-compact-row:hover {
-      background: var(--svp-surface-solid);
-      border-color: var(--svp-border-strong);
-      transform: translateX(-2px);
+    .svp-row:hover {
+      background: var(--svp-card-solid);
+      border-color: var(--svp-border-accent);
     }
 
-    .svp-compact-row .sv-compact-thumb {
+    .svp-row .sv-compact-thumb {
       width: 40px !important;
       height: 40px !important;
       min-width: 40px;
-      border-radius: 11px;
+      border-radius: 10px;
       overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 11px;
       font-weight: 900;
-      letter-spacing: 0.03em;
       flex-shrink: 0;
     }
 
-    .svp-compact-row .sv-compact-thumb img {
+    .svp-row .sv-compact-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .svp-file-info {
+    .svp-row-info {
       flex: 1;
       min-width: 0;
       display: flex;
@@ -1045,8 +917,8 @@
       gap: 2px;
     }
 
-    .svp-file-name {
-      font-size: 13.5px;
+    .svp-row-name {
+      font-size: 13px;
       font-weight: 800;
       color: var(--svp-text);
       overflow: hidden;
@@ -1054,456 +926,307 @@
       white-space: nowrap;
     }
 
-    .svp-file-sub {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
+    .svp-row-sub {
+      font-size: 11px;
       color: var(--svp-muted);
       font-weight: 600;
-    }
-
-    .svp-vis-dot {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
-    .svp-vis-dot::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-    }
-
-    .svp-vis-dot.is-private::before {
-      background: #94a3b8;
-    }
-
-    .svp-file-size {
-      font-size: 12px;
+    .svp-row-size {
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--svp-muted);
-      padding: 4px 9px;
-      border-radius: 9px;
-      background: var(--svp-surface-solid);
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--svp-card-solid);
       border: 1px solid var(--svp-border);
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .svp-file-arrow {
+    .svp-row-arrow {
       color: var(--svp-muted);
       display: inline-flex;
-      align-items: center;
-      transition: transform 0.18s ease, color 0.18s ease;
       flex-shrink: 0;
     }
 
-    .svp-compact-row:hover .svp-file-arrow {
-      color: var(--svp-accent);
-      transform: translateX(-3px);
-    }
-
-    .svp-empty-state {
-      padding: 28px 16px;
+    .svp-empty {
+      padding: 24px 14px;
       text-align: center;
       color: var(--svp-muted);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      border-radius: 14px;
+      border-radius: 13px;
       border: 1.5px dashed var(--svp-border);
-      background: var(--svp-surface-soft);
+      background: var(--svp-soft);
     }
 
-    /* =========================================================================
-       Fullscreen Lightbox Polish
-       ========================================================================= */
-    .svp-lightbox .sv-lightbox-inner {
-      border-radius: 22px;
-      background: var(--svp-surface-solid);
-      border: 1px solid var(--svp-border);
-      box-shadow: 0 30px 80px -16px rgba(0, 0, 0, 0.6);
-      padding: 16px;
-    }
-
-    .svp-lightbox .sv-lightbox-body img {
-      border-radius: 14px;
-      max-height: 74vh;
-    }
-
-    /* Animations */
-    @keyframes svpSpin {
-      to { transform: rotate(360deg); }
-    }
-
+    @keyframes svpSpin { to { transform: rotate(360deg); } }
     @keyframes svpPing {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
 
-    @keyframes svpRise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes svpFadeSlide {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .svp-animate-in {
-      animation: svpRise 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .svp-delay-1 { animation-delay: 0.06s; }
-
-    /* =========================================================================
-       Responsive Mobile Polish
-       ========================================================================= */
-    @media (max-width: 740px) {
-      .svp-stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .svp-cover-stage {
-        height: 174px;
-      }
-
-      .svp-cover-bg {
-        min-height: 174px !important;
+    /* Mobile Adjustments */
+    @media (max-width: 680px) {
+      .svp-cover-wrap {
+        height: 158px;
       }
 
       .svp-body {
-        padding: 0 16px 18px !important;
+        padding: 0 15px 18px;
       }
 
-      .svp-top {
+      .svp-identity {
         margin-top: -46px;
-        gap: 14px;
       }
 
-      .svp-identity-cluster {
-        gap: 13px;
-        min-width: 100%;
+      .svp-avatar-ring {
+        width: 92px;
+        height: 92px;
       }
 
-      .svp-avatar-frame {
-        width: 90px;
-        height: 90px;
-        border-radius: 26px;
+      .svp-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .svp-avatar-inner {
-        border-radius: 22px;
+      .svp-stat-val {
+        font-size: 19px;
       }
 
-      .svp-identity-copy {
-        padding-top: 48px;
-      }
-
-      .svp-cta-group {
-        width: 100%;
-        padding-top: 0;
-      }
-
-      .svp-btn-primary,
-      .svp-btn-soft {
-        flex: 1;
-      }
-
-      .svp-vault-header {
-        padding: 15px 16px !important;
-      }
-
-      .svp-vault-panel {
-        padding: 12px 14px 16px;
-      }
-
-      .svp-cover-brand-pill {
-        display: none;
-      }
-
-      .svp-glass-action {
-        padding: 7px 11px;
-        font-size: 12px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .svp-animate-in,
-      .svp-online-pulse {
-        animation: none !important;
+      .svp-btn-main,
+      .svp-btn-sec {
+        height: 40px;
+        font-size: 12.5px;
+        padding: 0 11px;
+        min-width: 0;
       }
     }
   </style>
 </head>
 <body>
-  <main class="sv-main sv-main-narrow svp-wrap">
-    <div class="svp-ambient" aria-hidden="true"></div>
+  <main class="sv-main sv-main-narrow svp-page">
 
     <!-- Hero Profile Card -->
-    <section class="sv-profile-shell svp-hero svp-animate-in">
-      <!-- Interactive Cover Stage -->
-      <div id="cover-drop-stage" class="svp-cover-stage">
-        <div id="profile-cover" class="sv-profile-cover svp-cover-bg"></div>
-        <div class="svp-cover-vignette" aria-hidden="true"></div>
-
-        <span class="svp-cover-brand-pill">
-          <span class="svp-cover-brand-dot"></span>
-          SkyVault Profile
-        </span>
+    <section class="svp-hero">
+      <div id="cover-drop-stage" class="svp-cover-wrap">
+        <div id="profile-cover" class="svp-cover-bg"></div>
+        <div class="svp-cover-fade" aria-hidden="true"></div>
 
         <input id="quick-cover-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
-        <div class="sv-profile-cover-actions svp-cover-actions">
-          <button id="quick-cover-btn" class="svp-glass-action" type="button" title="رفع غلاف جديد من جهازك">
-            <span class="svp-cover-spinner" aria-hidden="true"></span>
-            <svg class="svp-cover-cam-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="svp-cover-bar">
+          <button id="quick-cover-btn" class="svp-cover-btn" type="button" title="تغيير صورة الغلاف">
+            <span class="svp-spinner" aria-hidden="true"></span>
+            <svg class="svp-cam-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
               <circle cx="12" cy="13" r="3"/>
             </svg>
             <span id="quick-cover-label">تغيير الغلاف</span>
           </button>
-
-          <a class="svp-glass-action" href="./edit-profile.html">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
-            <span>تعديل الحساب</span>
-          </a>
         </div>
       </div>
 
-      <!-- Profile Body -->
-      <div class="sv-profile-body svp-body">
-        <div class="svp-top">
-          <div class="svp-identity-cluster">
-            <div id="avatar-trigger" class="svp-avatar-frame" title="اضغط لتكبير الصورة الشخصية">
-              <div class="svp-avatar-inner">
-                <img id="avatar" class="sv-avatar-img" src="" alt="الصورة الشخصية" style="display:none;" />
-                <div id="avatar-fallback" class="sv-avatar-fallback">U</div>
-              </div>
-              <span class="svp-online-pulse" title="حساب نشط"></span>
+      <div class="svp-body">
+        <!-- Centered Floating Avatar & Identity -->
+        <div class="svp-identity">
+          <div id="avatar-trigger" class="svp-avatar-ring" title="اضغط لتكبير الصورة الشخصية">
+            <div class="svp-avatar-clip">
+              <img id="avatar" class="svp-avatar-img" src="" alt="الصورة الشخصية" style="display:none;" />
+              <div id="avatar-fallback" class="svp-avatar-fallback">U</div>
             </div>
-
-            <div class="svp-identity-copy">
-              <div class="svp-name-row">
-                <h1 id="name" class="svp-name">جاري التحميل...</h1>
-                <span class="svp-verified-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                  </svg>
-                  SkyVault
-                </span>
-                <span id="admin-badge" class="svp-admin-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
-                  </svg>
-                  إدارة المنصة
-                </span>
-              </div>
-
-              <div class="svp-meta-pills">
-                <button id="copy-email-btn" class="svp-meta-pill svp-email-btn" type="button" title="اضغط لنسخ البريد الإلكتروني">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                  </svg>
-                  <span id="email" class="svp-email-text"></span>
-                </button>
-
-                <span id="joined-pill" class="svp-meta-pill" style="display:none;">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
-                  </svg>
-                  <span id="joined"></span>
-                </span>
-              </div>
-            </div>
+            <span class="svp-status-dot" title="حساب نشط"></span>
           </div>
 
-          <div class="svp-cta-group">
-            <a class="svp-btn-primary" href="./my-files.html">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <h1 id="name" class="svp-name">جاري التحميل...</h1>
+
+          <div class="svp-badges">
+            <span class="svp-badge-brand">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              </svg>
+              SkyVault
+            </span>
+            <span id="admin-badge" class="svp-badge-admin">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>
+              </svg>
+              إدارة المنصة
+            </span>
+          </div>
+
+          <div class="svp-meta-row">
+            <button id="copy-email-btn" class="svp-email-copy" type="button" title="اضغط لنسخ البريد الإلكتروني">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <span id="email" class="svp-email-val"></span>
+            </button>
+            <span id="meta-sep" class="svp-meta-sep" aria-hidden="true">•</span>
+            <span id="joined-wrap" class="svp-joined-item">
+              <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+              </svg>
+              <span id="joined"></span>
+            </span>
+          </div>
+
+          <div class="svp-actions">
+            <a class="svp-btn-main" href="./my-files.html">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
               </svg>
               مركز الرفع
             </a>
-            <a id="admin-link" class="svp-btn-soft" href="./admin.html" style="display:none;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <a class="svp-btn-sec" href="./edit-profile.html">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              تعديل الحساب
+            </a>
+            <a id="admin-link" class="svp-btn-sec svp-btn-admin" href="./admin.html">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              لوحة الإدارة
+              الإدارة
             </a>
           </div>
         </div>
 
-        <!-- Smart Bio Showcase -->
-        <div class="svp-bio-card">
-          <div class="svp-bio-head">
-            <span class="svp-bio-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- Smart Bio -->
+        <div class="svp-bio-box">
+          <div class="svp-bio-top">
+            <span class="svp-bio-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
               </svg>
               النبذة التعريفية
             </span>
-            <a class="svp-bio-edit-link" href="./edit-profile.html">تعديل</a>
+            <a class="svp-bio-edit" href="./edit-profile.html">تعديل</a>
           </div>
-          <div id="bio-container" class="sv-bio-content svp-bio-content">
-            <div class="sv-bio-text is-empty">لا توجد نبذة بعد — يمكنك كتابة نبذة أو وضع صورة من صفحة تعديل الحساب.</div>
-          </div>
-        </div>
-
-        <!-- 4-Card Bento KPI Grid -->
-        <div class="svp-stats-grid">
-          <div class="svp-stat-card">
-            <div class="svp-stat-top">
-              <span class="svp-stat-label">إجمالي الملفات</span>
-              <div class="svp-stat-icon" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-                </svg>
-              </div>
-            </div>
-            <div id="p-files" class="svp-stat-value">0</div>
-          </div>
-
-          <div class="svp-stat-card">
-            <div class="svp-stat-top">
-              <span class="svp-stat-label">الصور</span>
-              <div class="svp-stat-icon sky" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                </svg>
-              </div>
-            </div>
-            <div id="p-images" class="svp-stat-value">0</div>
-          </div>
-
-          <div class="svp-stat-card">
-            <div class="svp-stat-top">
-              <span class="svp-stat-label">ملفات مشتركة</span>
-              <div class="svp-stat-icon purple" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
-                </svg>
-              </div>
-            </div>
-            <div id="p-shared" class="svp-stat-value">0</div>
-          </div>
-
-          <div class="svp-stat-card">
-            <div class="svp-stat-top">
-              <span class="svp-stat-label">المساحة المستخدمة</span>
-              <div class="svp-stat-icon green" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-                </svg>
-              </div>
-            </div>
-            <div id="p-size" class="svp-stat-value">0 B</div>
+          <div id="bio-container">
+            <div class="svp-bio-text is-empty">لا توجد نبذة بعد — يمكنك كتابة نبذة أو وضع صورة من صفحة تعديل الحساب.</div>
           </div>
         </div>
 
-        <!-- Storage Breakdown Analytics -->
-        <div class="svp-storage-card">
-          <div class="svp-storage-head">
-            <span class="svp-storage-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
-              </svg>
-              توزيع ملفاتك السحابية
-            </span>
-            <span id="p-last-upload" class="svp-last-upload">آخر رفع: —</span>
+        <!-- 4-Card Bento KPI Stats -->
+        <div class="svp-stats">
+          <div class="svp-stat">
+            <div class="svp-stat-head">
+              <span class="svp-stat-lbl">إجمالي الملفات</span>
+              <span class="svp-stat-ic" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+            </div>
+            <div id="p-files" class="svp-stat-val">0</div>
           </div>
 
-          <div class="svp-meter-track" aria-label="توزيع المساحة">
-            <div id="seg-img" class="svp-meter-seg img" style="width:0%;"></div>
-            <div id="seg-doc" class="svp-meter-seg doc" style="width:0%;"></div>
-            <div id="seg-other" class="svp-meter-seg other" style="width:0%;"></div>
+          <div class="svp-stat">
+            <div class="svp-stat-head">
+              <span class="svp-stat-lbl">الصور</span>
+              <span class="svp-stat-ic sky" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </span>
+            </div>
+            <div id="p-images" class="svp-stat-val">0</div>
           </div>
 
-          <div class="svp-legend-grid">
-            <span class="svp-legend-item">
-              <i class="svp-legend-dot" style="background:#2563eb;"></i>
-              صور: <strong id="leg-img">0 B</strong>
-              <span id="pct-img" class="svp-legend-pct">(0%)</span>
-            </span>
-            <span class="svp-legend-item">
-              <i class="svp-legend-dot" style="background:#0ea5e9;"></i>
-              مستندات: <strong id="leg-doc">0 B</strong>
-              <span id="pct-doc" class="svp-legend-pct">(0%)</span>
-            </span>
-            <span class="svp-legend-item">
-              <i class="svp-legend-dot" style="background:#8b5cf6;"></i>
-              أخرى: <strong id="leg-other">0 B</strong>
-              <span id="pct-other" class="svp-legend-pct">(0%)</span>
-            </span>
+          <div class="svp-stat">
+            <div class="svp-stat-head">
+              <span class="svp-stat-lbl">ملفات مشتركة</span>
+              <span class="svp-stat-ic purple" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+              </span>
+            </div>
+            <div id="p-shared" class="svp-stat-val">0</div>
+          </div>
+
+          <div class="svp-stat">
+            <div class="svp-stat-head">
+              <span class="svp-stat-lbl">المساحة</span>
+              <span class="svp-stat-ic green" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              </span>
+            </div>
+            <div id="p-size" class="svp-stat-val">0 B</div>
+          </div>
+        </div>
+
+        <!-- Storage Breakdown -->
+        <div class="svp-storage">
+          <div class="svp-storage-top">
+            <span class="svp-storage-title">توزيع ملفاتك السحابية</span>
+            <span id="p-last-upload" class="svp-last-up">آخر رفع: —</span>
+          </div>
+          <div class="svp-meter">
+            <div id="seg-img" class="svp-seg img" style="width:0%;"></div>
+            <div id="seg-doc" class="svp-seg doc" style="width:0%;"></div>
+            <div id="seg-other" class="svp-seg other" style="width:0%;"></div>
+          </div>
+          <div class="svp-legend">
+            <span class="svp-legend-item"><i class="svp-dot" style="background:#2563eb;"></i>صور: <strong id="leg-img">0 B</strong> <span id="pct-img">(0%)</span></span>
+            <span class="svp-legend-item"><i class="svp-dot" style="background:#0ea5e9;"></i>مستندات: <strong id="leg-doc">0 B</strong> <span id="pct-doc">(0%)</span></span>
+            <span class="svp-legend-item"><i class="svp-dot" style="background:#8b5cf6;"></i>أخرى: <strong id="leg-other">0 B</strong> <span id="pct-other">(0%)</span></span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Collapsible Compact Files Vault -->
-    <section id="files-dropdown-card" class="sv-dropdown-card svp-vault svp-animate-in svp-delay-1">
-      <button id="files-dropdown-btn" class="svp-vault-header" type="button" aria-expanded="false" aria-controls="files-dropdown-panel">
-        <div class="svp-vault-title-wrap">
-          <span class="svp-vault-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <section id="files-dropdown-card" class="svp-vault">
+      <button id="files-dropdown-btn" class="svp-vault-btn" type="button" aria-expanded="false" aria-controls="files-dropdown-panel">
+        <div class="svp-vault-left">
+          <span class="svp-vault-ic" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
             </svg>
           </span>
           <div>
             <div class="svp-vault-title">
               <span>ملفاتي المرفوعة</span>
-              <span id="dropdown-count" class="svp-count-pill">0</span>
+              <span id="dropdown-count" class="svp-count">0</span>
             </div>
             <div id="dropdown-sub" class="svp-vault-sub">اضغط لعرض القائمة المنسدلة لملفاتك</div>
           </div>
         </div>
 
-        <span class="svp-chevron-box" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <span class="svp-chev" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </span>
       </button>
 
       <div id="files-dropdown-panel" class="svp-vault-panel">
-        <div class="svp-vault-tools">
-          <div class="svp-search-box">
-            <span class="svp-search-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-              </svg>
-            </span>
-            <input id="profile-file-search" class="sv-input" type="search" placeholder="ابحث بالاسم أو الصيغة..." aria-label="بحث داخل ملفاتك" />
-          </div>
-          <a class="svp-btn-soft" href="./my-files.html">إدارة الكل</a>
+        <div class="svp-tools">
+          <input id="profile-file-search" class="svp-search" type="search" placeholder="بحث سريع داخل ملفاتك..." aria-label="بحث داخل ملفاتك" />
+          <a class="svp-all-link" href="./my-files.html">إدارة الكل</a>
         </div>
 
-        <div id="profile-filter-chips" class="svp-filter-chips" role="tablist" aria-label="تصفية الملفات">
-          <button class="svp-filter-chip active" type="button" data-cat="all">الكل</button>
-          <button class="svp-filter-chip" type="button" data-cat="images">صور</button>
-          <button class="svp-filter-chip" type="button" data-cat="docs">مستندات</button>
-          <button class="svp-filter-chip" type="button" data-cat="video">فيديو</button>
-          <button class="svp-filter-chip" type="button" data-cat="other">أخرى</button>
+        <div class="svp-chips" role="tablist" aria-label="تصفية الملفات">
+          <button class="svp-chip active" type="button" data-cat="all">الكل</button>
+          <button class="svp-chip" type="button" data-cat="images">صور</button>
+          <button class="svp-chip" type="button" data-cat="docs">مستندات</button>
+          <button class="svp-chip" type="button" data-cat="video">فيديو</button>
+          <button class="svp-chip" type="button" data-cat="other">أخرى</button>
         </div>
 
-        <div id="compact-files-list" class="svp-compact-list">
-          <div class="svp-empty-state">جاري تحميل الملفات...</div>
+        <div id="compact-files-list" class="svp-list">
+          <div class="svp-empty">جاري تحميل الملفات...</div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Fullscreen Lightbox for Bio Image & Avatar -->
-  <div id="bio-lightbox" class="sv-lightbox svp-lightbox" role="dialog" aria-modal="true" aria-labelledby="bio-lb-title">
+  <div id="bio-lightbox" class="sv-lightbox" role="dialog" aria-modal="true" aria-labelledby="bio-lb-title">
     <div class="sv-lightbox-inner" style="max-width:780px;">
       <div class="sv-row" style="justify-content:space-between; margin-bottom:10px;">
-        <strong id="bio-lb-title" style="font-size:15px;">صورة النبذة</strong>
+        <strong id="bio-lb-title" style="font-size:15px;">معاينة الصورة</strong>
         <button id="bio-lb-close" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إغلاق</button>
       </div>
       <div class="sv-lightbox-body">
@@ -1542,7 +1265,8 @@
     const emailEl = document.getElementById("email");
     const copyEmailBtn = document.getElementById("copy-email-btn");
     const joinedEl = document.getElementById("joined");
-    const joinedPill = document.getElementById("joined-pill");
+    const joinedWrap = document.getElementById("joined-wrap");
+    const metaSep = document.getElementById("meta-sep");
 
     const bioContainer = document.getElementById("bio-container");
     const bioLightbox = document.getElementById("bio-lightbox");
@@ -1555,7 +1279,7 @@
     const dropdownSub = document.getElementById("dropdown-sub");
     const compactList = document.getElementById("compact-files-list");
     const fileSearchInput = document.getElementById("profile-file-search");
-    const filterChips = document.querySelectorAll(".svp-filter-chip");
+    const filterChips = document.querySelectorAll(".svp-chip");
 
     let currentUser = null;
     let unsub = null;
@@ -1587,8 +1311,8 @@
     function createSvgArrow() {
       const ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("width", "16");
-      svg.setAttribute("height", "16");
+      svg.setAttribute("width", "15");
+      svg.setAttribute("height", "15");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("fill", "none");
       svg.setAttribute("stroke", "currentColor");
@@ -1601,13 +1325,11 @@
       return svg;
     }
 
-    // Toggle Collapsible Vault
     dropdownBtn.addEventListener("click", () => {
       const isOpen = dropdownCard.classList.toggle("open");
       dropdownBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     });
 
-    // Category filter tabs
     filterChips.forEach((chip) => {
       chip.addEventListener("click", () => {
         activeCategory = chip.getAttribute("data-cat") || "all";
@@ -1616,14 +1338,12 @@
       });
     });
 
-    // Avatar fullscreen view
     avatarTrigger.addEventListener("click", () => {
       if (currentAvatarUrl && avatarImg.style.display !== "none") {
         openLightbox(currentAvatarUrl, "الصورة الشخصية");
       }
     });
 
-    // Copy email shortcut
     copyEmailBtn.addEventListener("click", async () => {
       if (!currentEmail) return;
       try {
@@ -1634,7 +1354,6 @@
       }
     });
 
-    // Lightbox events
     document.getElementById("bio-lb-close").addEventListener("click", closeLightbox);
     bioLightbox.addEventListener("click", (e) => {
       if (e.target === bioLightbox) closeLightbox();
@@ -1649,7 +1368,7 @@
 
       if (!parsed.text && !parsed.imageUrl) {
         const empty = document.createElement("div");
-        empty.className = "sv-bio-text is-empty";
+        empty.className = "svp-bio-text is-empty";
         empty.textContent = "لا توجد نبذة بعد — يمكنك كتابة نبذة أو إضافة صورة من صفحة تعديل الحساب.";
         bioContainer.appendChild(empty);
         return;
@@ -1657,15 +1376,15 @@
 
       if (parsed.text) {
         const txt = document.createElement("div");
-        txt.className = "sv-bio-text";
+        txt.className = "svp-bio-text";
+        txt.setAttribute("dir", "auto");
         txt.textContent = parsed.text;
         bioContainer.appendChild(txt);
       }
 
       if (parsed.imageUrl) {
         const wrap = document.createElement("div");
-        wrap.className = "sv-bio-image-wrap";
-
+        wrap.className = "svp-bio-img-wrap";
         const img = document.createElement("img");
         img.src = parsed.imageUrl;
         img.alt = "صورة النبذة التعريفية";
@@ -1674,19 +1393,13 @@
           wrap.remove();
           if (!parsed.text) {
             const fb = document.createElement("div");
-            fb.className = "sv-bio-text is-empty";
+            fb.className = "svp-bio-text is-empty";
             fb.textContent = "تعذر عرض صورة النبذة — تأكد من صحة رابط الصورة.";
             bioContainer.appendChild(fb);
           }
         };
-
-        const hint = document.createElement("span");
-        hint.className = "svp-bio-zoom-hint";
-        hint.textContent = "اضغط للتكبير";
-
         wrap.addEventListener("click", () => openLightbox(parsed.imageUrl, "صورة النبذة"));
         wrap.appendChild(img);
-        wrap.appendChild(hint);
         bioContainer.appendChild(wrap);
       }
     }
@@ -1725,7 +1438,7 @@
       compactList.textContent = "";
       if (!filtered.length) {
         const empty = document.createElement("div");
-        empty.className = "svp-empty-state";
+        empty.className = "svp-empty";
         empty.textContent = allProfileFiles.length
           ? "لا توجد ملفات مطابقة للبحث أو التصنيف المحدد."
           : "لم ترفع أي ملفات بعد — ابدأ الآن من مركز الرفع!";
@@ -1737,10 +1450,9 @@
       for (const item of filtered) {
         const isPub = item.isPublic !== false;
         const row = document.createElement("a");
-        row.className = "svp-compact-row";
+        row.className = "svp-row";
         row.href = `./file.html?id=${encodeURIComponent(item.id)}${isPub ? "&shared=1" : ""}`;
 
-        // Uniform 40x40 square: thumbnail for images, colored extension badge for files
         const thumb = document.createElement("span");
         if (isImageExtension(item.ext) && item.publicUrl) {
           thumb.className = "sv-compact-thumb";
@@ -1759,39 +1471,28 @@
         }
 
         const info = document.createElement("span");
-        info.className = "svp-file-info";
+        info.className = "svp-row-info";
 
         const nameEl = document.createElement("span");
-        nameEl.className = "svp-file-name";
+        nameEl.className = "svp-row-name";
         nameEl.title = item.name || "ملف";
         nameEl.textContent = item.name || "ملف";
 
         const sub = document.createElement("span");
-        sub.className = "svp-file-sub";
-
-        const vis = document.createElement("span");
-        vis.className = isPub ? "svp-vis-dot" : "svp-vis-dot is-private";
-        vis.textContent = isPub ? "مشترك" : "خاص";
-        sub.appendChild(vis);
-
-        if (item.createdAt) {
-          const dotSep = document.createElement("span");
-          dotSep.textContent = "•";
-          const dateSpan = document.createElement("span");
-          dateSpan.textContent = formatDate(item.createdAt);
-          sub.appendChild(dotSep);
-          sub.appendChild(dateSpan);
-        }
+        sub.className = "svp-row-sub";
+        sub.textContent = item.createdAt
+          ? `${isPub ? "مشترك" : "خاص"} • ${formatDate(item.createdAt)}`
+          : (isPub ? "مشترك" : "خاص");
 
         info.appendChild(nameEl);
         info.appendChild(sub);
 
         const sizeEl = document.createElement("span");
-        sizeEl.className = "svp-file-size";
+        sizeEl.className = "svp-row-size";
         sizeEl.textContent = formatFileSize(item.size || 0);
 
         const arrow = document.createElement("span");
-        arrow.className = "svp-file-arrow";
+        arrow.className = "svp-row-arrow";
         arrow.setAttribute("aria-hidden", "true");
         arrow.appendChild(createSvgArrow());
 
@@ -1806,7 +1507,6 @@
 
     fileSearchInput.addEventListener("input", renderCompactList);
 
-    // Quick Cover Upload (Picker + Drag & Drop)
     async function processCoverFile(file) {
       if (!file || !currentUser) return;
       if (!isSafeImageFile(file)) {
@@ -1877,7 +1577,8 @@
 
         if (data.createdAt) {
           joinedEl.textContent = `عضو منذ ${formatDate(data.createdAt)}`;
-          joinedPill.style.display = "inline-flex";
+          joinedWrap.style.display = "inline-flex";
+          if (currentEmail) metaSep.style.display = "inline";
         }
 
         renderBio(data.bio || "");
@@ -1941,7 +1642,7 @@
           () => {
             compactList.textContent = "";
             const errBox = document.createElement("div");
-            errBox.className = "svp-empty-state";
+            errBox.className = "svp-empty";
             errBox.textContent = "تعذر جلب الملفات حالياً، حاول تحديث الصفحة.";
             compactList.appendChild(errBox);
           }
