@@ -4,7 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
+  <meta name="description" content="تواصل مع فريق إدارة SkyVault للدعم الفني أو البلاغات." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SkyVault" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="SkyVault — تواصل معنا" />
+  <meta property="og:description" content="تواصل مع فريق إدارة SkyVault للدعم الفني أو البلاغات." />
+  <meta property="og:url" content="https://basher-hn.github.io/skyvault/contact.html" />
+  <meta property="og:image" content="https://basher-hn.github.io/skyvault/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SkyVault — تواصل معنا" />
+  <meta name="twitter:description" content="تواصل مع فريق إدارة SkyVault للدعم الفني أو البلاغات." />
+  <meta name="twitter:image" content="https://basher-hn.github.io/skyvault/og-cover.png" />
   <title>SkyVault — تواصل معنا</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,8 +26,8 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="manifest" href="./manifest.json?v=4.0" />
+  <link rel="stylesheet" href="./style.css?v=4.0" />
 </head>
 <body>
   <main class="sv-main sv-main-narrow">
@@ -52,8 +65,8 @@
     </section>
   </main>
   <script type="module">
-    import { SITE_CONFIG } from "./app.js";
-    import { mountLayout, showToast } from "./layout.js";
+    import { SITE_CONFIG } from "./app.js?v=4.0";
+    import { mountLayout, showToast } from "./layout.js?v=4.0";
     mountLayout({ activePage: "contact", requireAuth: false });
     const adminEmail = SITE_CONFIG.adminEmail || "hejjrs2@gmail.com";
     document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — تواصل معنا`;

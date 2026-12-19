@@ -1,12 +1,14 @@
 export const SITE_CONFIG = {
   siteName: "SkyVault",
+  version: "4.0",
+  siteUrl: "https://basher-hn.github.io/skyvault/",
   tagline: "سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك",
   maxFileSizeMB: 50,
   allowPublicShareLinks: true,
   countdownSeconds: 8,
   adminEmail: "hejjrs2@gmail.com",
   storageProvider: "supabase",
-  // اتركها false الآن للعمل المباشر. وعند تفعيل Third-Party Auth في Supabase غداً غيّرها إلى true فقط!
+  // اتركها false الآن للعمل المباشر. وعند تفعيل حماية Supabase لاحقاً غيّرها إلى true فقط!
   supabaseFirebaseAuth: false
 };
 

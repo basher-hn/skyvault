@@ -7,7 +7,7 @@ import {
   getCachedProfile,
   applyAvatarWithFallback,
   registerServiceWorker
-} from "./app.js";
+} from "./app.js?v=4.0";
 
 const THEME_KEY = "sv_theme";
 
@@ -68,6 +68,18 @@ export function showToast(message, type = "info") {
   }, 3200);
 }
 
+function isStandaloneMode() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosSafari() {
+  const ua = navigator.userAgent || "";
+  return /iP(hone|ad|od)/i.test(ua) && /WebKit/i.test(ua) && !/CriOS|FxiOS|OPiOS/i.test(ua);
+}
+
 export function mountLayout({
   activePage = "",
   requireAuth = false,
@@ -79,6 +91,7 @@ export function mountLayout({
   registerServiceWorker();
 
   const siteName = SITE_CONFIG.siteName || "SkyVault";
+  const version = SITE_CONFIG.version || "4.0";
 
   const navItems = [
     { id: "index", href: "./index.html", label: "الرئيسية" },
@@ -113,6 +126,13 @@ export function mountLayout({
       <nav class="sv-nav" aria-label="التنقل الرئيسي">${renderLinks()}</nav>
 
       <div class="sv-header-right">
+        <button type="button" class="sv-btn sv-btn-soft sv-btn-sm sv-install-btn" data-sv-install-btn style="display:none;" title="تثبيت التطبيق على جهازك">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>تثبيت</span>
+        </button>
+
         <button type="button" class="sv-icon-btn" data-sv-theme-toggle aria-label="تبديل المظهر" title="تبديل المظهر">
           <svg class="sv-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
@@ -147,6 +167,7 @@ export function mountLayout({
         </div>
       </a>
       ${renderLinks()}
+      <button type="button" class="sv-btn sv-btn-soft sv-btn-sm" data-sv-install-mobile style="display:none; margin-top:4px;">تثبيت تطبيق SkyVault</button>
       <a href="./auth.html" class="sv-btn sv-btn-sm" data-sv-login-mobile style="margin-top:6px;">تسجيل الدخول</a>
       <button type="button" class="sv-btn sv-btn-danger sv-btn-sm" data-sv-logout-mobile style="display:none; margin-top:6px;">تسجيل الخروج</button>
     </div>
@@ -166,9 +187,8 @@ export function mountLayout({
     </div>
   `;
   footer.querySelector("[data-sv-copy]").textContent =
-    `© ${new Date().getFullYear()} ${siteName} — سحابة خاصة ورفع ملفات فائق السرعة`;
+    `© ${new Date().getFullYear()} ${siteName} v${version} — سحابة خاصة ورفع ملفات فائق السرعة`;
 
-  // شريط التنقل السفلي الفخم للجوال (Native App Feel)
   const bottomNav = document.createElement("nav");
   bottomNav.className = "sv-bottom-nav";
   bottomNav.setAttribute("aria-label", "التنقل السريع للهاتف");
@@ -215,12 +235,37 @@ export function mountLayout({
     </a>
   `;
 
+  // نافذة إرشاد التثبيت لأجهزة iPhone / iPad Safari
+  const iosModal = document.createElement("div");
+  iosModal.className = "sv-sheet-backdrop";
+  iosModal.setAttribute("role", "dialog");
+  iosModal.setAttribute("aria-modal", "true");
+  iosModal.innerHTML = `
+    <div class="sv-sheet">
+      <div class="sv-sheet-handle"></div>
+      <div class="sv-sheet-head">
+        <div>
+          <div class="sv-sheet-title">تثبيت تطبيق SkyVault على الآيفون</div>
+          <div class="sv-sheet-sub">خطوتان سريعتان من متصفح Safari</div>
+        </div>
+        <button type="button" class="sv-btn sv-btn-secondary sv-btn-sm" data-ios-close>إغلاق</button>
+      </div>
+      <div class="sv-form" style="gap:10px; font-size:14px; color:var(--text-soft);">
+        <div class="sv-card-flat" style="background:var(--surface-soft);">1. اضغط على أيقونة <strong>المشاركة (↑)</strong> أسفل متصفح Safari.</div>
+        <div class="sv-card-flat" style="background:var(--surface-soft);">2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط إضافة.</div>
+      </div>
+    </div>
+  `;
+
   document.body.prepend(header);
   document.body.appendChild(footer);
   document.body.appendChild(bottomNav);
+  document.body.appendChild(iosModal);
 
   const mobileMenu = header.querySelector("[data-sv-mobile-menu]");
   const menuBtn = header.querySelector("[data-sv-menu-toggle]");
+  const installBtn = header.querySelector("[data-sv-install-btn]");
+  const installMobBtn = header.querySelector("[data-sv-install-mobile]");
 
   const closeMenu = () => {
     mobileMenu.classList.remove("open");
@@ -240,8 +285,60 @@ export function mountLayout({
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeMenu();
+    if (e.key === "Escape") {
+      closeMenu();
+      iosModal.classList.remove("open");
+    }
   });
+
+  iosModal.querySelector("[data-ios-close]").addEventListener("click", () => iosModal.classList.remove("open"));
+  iosModal.addEventListener("click", (e) => {
+    if (e.target === iosModal) iosModal.classList.remove("open");
+  });
+
+  // PWA Install Prompt Handling
+  let deferredPrompt = null;
+  const showInstallUi = (visible) => {
+    installBtn.style.display = visible ? "inline-flex" : "none";
+    installMobBtn.style.display = visible ? "inline-flex" : "none";
+  };
+
+  if (!isStandaloneMode() && isIosSafari()) {
+    showInstallUi(true);
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandaloneMode()) showInstallUi(true);
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    showInstallUi(false);
+    showToast("تم تثبيت تطبيق SkyVault على جهازك بنجاح!", "success");
+  });
+
+  const triggerInstall = async () => {
+    closeMenu();
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        const choice = await deferredPrompt.userChoice;
+        if (choice?.outcome === "accepted") {
+          showInstallUi(false);
+        }
+      } catch {}
+      deferredPrompt = null;
+      return;
+    }
+    if (isIosSafari()) {
+      iosModal.classList.add("open");
+    }
+  };
+
+  installBtn.addEventListener("click", triggerInstall);
+  installMobBtn.addEventListener("click", triggerInstall);
 
   header.querySelector("[data-sv-theme-toggle]").addEventListener("click", () => {
     toggleTheme();

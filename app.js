@@ -1,4 +1,4 @@
-import { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG } from "./config.js";
+import { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG } from "./config.js?v=4.0";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
@@ -111,6 +111,18 @@ export function getFileExtension(filename = "") {
   return ext.replace(/[^a-z0-9]/g, "").slice(0, 20) || "bin";
 }
 
+export function splitFilename(filename = "", fallbackExt = "") {
+  const clean = String(filename || "").trim();
+  const lastDot = clean.lastIndexOf(".");
+  if (lastDot > 0 && lastDot < clean.length - 1) {
+    return {
+      base: clean.slice(0, lastDot),
+      ext: clean.slice(lastDot + 1)
+    };
+  }
+  return { base: clean, ext: fallbackExt || "" };
+}
+
 export function sanitizeFilename(name = "file") {
   const cleaned = String(name || "file")
     .replace(/[^a-zA-Z0-9._-]/g, "_")
@@ -163,7 +175,12 @@ export function validateFileForUpload(file) {
 export function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("./sw.js?v=4.0")
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     });
   }
 }
@@ -236,7 +253,6 @@ function cacheProfile(uid, profile) {
   } catch {}
 }
 
-// المفضلة (محلية سريعة بدون أي تعديل على قواعد Firebase)
 export function getFavoriteIds(uid) {
   if (!uid) return new Set();
   try {
@@ -330,7 +346,6 @@ function encodeStoragePath(path) {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
-// رفع حي حقيقي إلى Supabase مع دعم الإلغاء الفوري (AbortSignal)
 async function uploadToSupabaseWithProgress(storagePath, file, onProgress, signal) {
   let bearerToken = SUPABASE_CONFIG.anonKey;
   if (SITE_CONFIG.supabaseFirebaseAuth) {
@@ -548,6 +563,55 @@ export async function uploadUserFile(
   }
 
   return { id: newRef.key, ...payload };
+}
+
+// إعادة تسمية الملف بأمان مع الحفاظ على الصيغة وعدد التحميلات والتوافق الكامل مع قواعد Firebase الصارمة
+export async function renameUserFile(uid, fileId, record, newBaseName) {
+  if (!uid || !fileId || !record) throw new Error("بيانات الملف غير مكتملة.");
+  const cleanedBase = String(newBaseName || "")
+    .replace(/[\\/:*?"<>|\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleanedBase) throw new Error("يرجى كتابة اسم صالح للملف.");
+
+  const origExt = (record.ext || getFileExtension(record.name)).toLowerCase();
+  const suffix = origExt && origExt !== "bin" ? `.${origExt}` : "";
+  let finalName = cleanedBase;
+  if (suffix && !finalName.toLowerCase().endsWith(suffix)) {
+    finalName = `${cleanedBase.slice(0, 250 - suffix.length)}${suffix}`;
+  } else {
+    finalName = finalName.slice(0, 250);
+  }
+
+  if (finalName === record.name) return finalName;
+
+  // 1. تحديث سجل المالك في userFiles
+  await update(ref(db, `userFiles/${uid}/${fileId}`), { name: finalName });
+
+  // 2. إذا كان الملف عاماً في shared، نعيد كتابته بأمان (حذف ثم إنشاء) لموافقة قواعد الحماية الصارمة والحفاظ على عدد التحميلات
+  const sharedRef = ref(db, `shared/${fileId}`);
+  const sharedSnap = await get(sharedRef).catch(() => null);
+  if (sharedSnap && sharedSnap.exists()) {
+    const oldShared = sharedSnap.val() || {};
+    const nextShared = {
+      uid: oldShared.uid || uid,
+      ownerName: oldShared.ownerName || record.ownerName || "User",
+      name: finalName,
+      ext: oldShared.ext || origExt || "bin",
+      size: oldShared.size || record.size || 0,
+      mimeType: oldShared.mimeType || record.mimeType || "application/octet-stream",
+      storagePath: oldShared.storagePath || record.storagePath || "",
+      storageProvider: oldShared.storageProvider || record.storageProvider || SITE_CONFIG.storageProvider || "supabase",
+      publicUrl: oldShared.publicUrl || record.publicUrl || "",
+      isPublic: true,
+      createdAt: oldShared.createdAt || record.createdAt || Date.now(),
+      downloads: typeof oldShared.downloads === "number" ? oldShared.downloads : 0
+    };
+    await remove(sharedRef);
+    await set(sharedRef, nextShared);
+  }
+
+  return finalName;
 }
 
 export async function toggleFilePublicShare(uid, fileId, record, makePublic) {

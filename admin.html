@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
+  <meta name="description" content="لوحة إدارة SkyVault." />
   <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — لوحة الإدارة</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -14,8 +14,8 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="manifest" href="./manifest.json?v=4.0" />
+  <link rel="stylesheet" href="./style.css?v=4.0" />
 </head>
 <body>
   <main class="sv-main">
@@ -98,8 +98,8 @@
       formatDate,
       isImageExtension,
       copyToClipboard
-    } from "./app.js";
-    import { mountLayout, showToast } from "./layout.js";
+    } from "./app.js?v=4.0";
+    import { mountLayout, showToast } from "./layout.js?v=4.0";
 
     const accessAlert = document.getElementById("access-alert");
     const adminPanel = document.getElementById("admin-panel");

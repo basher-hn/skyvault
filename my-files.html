@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
+  <meta name="description" content="SkyVault — سحابة عربية فخمة وسريعة لرفع ومشاركة ملفاتك وصورك بدون إعلانات." />
   <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — مركز الرفع وملفاتي</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -14,12 +14,12 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="manifest" href="./manifest.json?v=4.0" />
+  <link rel="stylesheet" href="./style.css?v=4.0" />
 </head>
 <body>
   <main class="sv-main">
-    <!-- Top Pill Search Bar (4shared Inspired) -->
+    <!-- Top Pill Search Bar -->
     <section class="sv-hero-search-wrap">
       <div class="sv-hero-search">
         <input id="search-input" type="search" placeholder="ابحث في ملفاتك بالاسم أو الصيغة (mp3, pdf, png...)" autocomplete="off" />
@@ -36,14 +36,31 @@
       </div>
     </section>
 
-    <!-- Animated Cloud Upload Stage + Bottom-Edge Capsule Progress Bar -->
+    <!-- v4 Quick Cloud Summary Strip -->
+    <section class="sv-cloud-strip" aria-label="ملخص السحابة">
+      <div class="sv-strip-pills">
+        <span class="sv-strip-pill accent">المساحة: <strong id="strip-size">0 B</strong></span>
+        <span class="sv-strip-pill">الملفات: <strong id="strip-total">0</strong></span>
+        <span class="sv-strip-pill">عام: <strong id="strip-public">0</strong></span>
+        <span class="sv-strip-pill">خاص: <strong id="strip-private">0</strong></span>
+      </div>
+      <div class="sv-strip-meter" title="توزيع ملفاتك السحابية">
+        <div class="sv-strip-bar">
+          <div id="strip-seg-img" class="sv-meter-seg-img" style="width:0%;"></div>
+          <div id="strip-seg-doc" class="sv-meter-seg-doc" style="width:0%;"></div>
+          <div id="strip-seg-other" class="sv-meter-seg-other" style="width:0%;"></div>
+        </div>
+        <span id="strip-percent" class="sv-muted" style="font-size:12px; font-weight:700; white-space:nowrap;">SkyVault v4</span>
+      </div>
+    </section>
+
+    <!-- Animated Cloud Upload Stage + Capsule Progress -->
     <section class="sv-upload-shell">
       <input id="file-input" type="file" multiple hidden />
 
       <div class="sv-cloud-stage-wrap">
         <div id="dropzone" class="sv-cloud-stage" role="button" tabindex="0" aria-label="اختر ملفات للرفع أو اسحبها هنا">
           <div class="sv-cloud-scene" aria-hidden="true">
-            <!-- Floating Mini File Tiles -->
             <div class="sv-float-tile sv-float-pdf">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/>
@@ -65,7 +82,6 @@
               </svg>
             </div>
 
-            <!-- Subtle Up-Arrow Dots -->
             <div class="sv-float-dot sv-dot-1">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
             </div>
@@ -76,7 +92,6 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
             </div>
 
-            <!-- Central Sleek Cloud -->
             <svg class="sv-main-cloud-svg" viewBox="0 0 200 132" fill="none">
               <path d="M153 116H55C32.4 116 14 97.6 14 75C14 54.4 29.2 37.3 49 34.4C56.6 18.8 72.6 8 91.2 8C115.8 8 136 26.8 138.3 50.8C142.8 49.3 147.8 48.5 153 48.5C171.8 48.5 187 63.7 187 82.5C187 101 171.8 116 153 116Z" fill="var(--cloud-fill)" stroke="var(--cloud-stroke)" stroke-width="3.2" stroke-linejoin="round"/>
               <circle cx="101" cy="74" r="26" fill="var(--surface)" stroke="var(--primary)" stroke-width="3.2"/>
@@ -91,7 +106,6 @@
           <div class="sv-stage-sub" id="limit-hint">رفع متعدد أو لصق صورة مباشرة (Ctrl+V) • حتى 50 MB للملف</div>
         </div>
 
-        <!-- Integrated Capsule Bar (Straddling Bottom Border) -->
         <div id="capsule-dock" class="sv-capsule-dock">
           <div id="capsule-fill" class="sv-capsule-fill"></div>
           <div class="sv-capsule-content">
@@ -110,7 +124,6 @@
         </div>
       </div>
 
-      <!-- Selected Queue -->
       <div id="upload-queue" class="sv-queue"></div>
 
       <div class="sv-upload-footer">
@@ -129,7 +142,6 @@
 
       <div id="upload-alert" class="sv-alert" style="margin-top:12px;"></div>
 
-      <!-- Post-Upload Instant Share Card -->
       <div id="result-card" class="sv-result-card">
         <div class="sv-row" style="justify-content:space-between;">
           <div style="font-weight:800; color:var(--success); font-size:15px;">تم الرفع بنجاح — روابط ملفاتك جاهزة</div>
@@ -139,7 +151,7 @@
       </div>
     </section>
 
-    <!-- 4shared-Inspired Big Visual Smart Folder Cards -->
+    <!-- Big Visual Smart Category Cards -->
     <section class="sv-cats-grid" id="cats-grid" aria-label="أقسام الملفات">
       <button type="button" class="sv-cat-card active" data-cat="all">
         <span class="sv-cat-icon all">
@@ -158,7 +170,7 @@
           </svg>
         </span>
         <span class="sv-cat-title">صور</span>
-        <span class="sv-cat-meta" id="cat-meta-images">0 ملف</span>
+        <span class="sv-cat-meta" id="cat-meta-images">0 صورة</span>
       </button>
 
       <button type="button" class="sv-cat-card" data-cat="video">
@@ -168,7 +180,7 @@
           </svg>
         </span>
         <span class="sv-cat-title">فيديو</span>
-        <span class="sv-cat-meta" id="cat-meta-video">0 ملف</span>
+        <span class="sv-cat-meta" id="cat-meta-video">0 فيديو</span>
       </button>
 
       <button type="button" class="sv-cat-card" data-cat="audio">
@@ -178,7 +190,7 @@
           </svg>
         </span>
         <span class="sv-cat-title">ملفات صوتية</span>
-        <span class="sv-cat-meta" id="cat-meta-audio">0 ملف</span>
+        <span class="sv-cat-meta" id="cat-meta-audio">0 ملف صوتي</span>
       </button>
 
       <button type="button" class="sv-cat-card" data-cat="docs">
@@ -188,7 +200,7 @@
           </svg>
         </span>
         <span class="sv-cat-title">مستندات PDF</span>
-        <span class="sv-cat-meta" id="cat-meta-docs">0 ملف</span>
+        <span class="sv-cat-meta" id="cat-meta-docs">0 مستند</span>
       </button>
 
       <button type="button" class="sv-cat-card" data-cat="apps">
@@ -202,7 +214,7 @@
       </button>
     </section>
 
-    <!-- Toolbar (MediaFire Clean Style + Favorites + Bulk Select + Grid/List Toggle) -->
+    <!-- Toolbar -->
     <section class="sv-toolbar">
       <div class="sv-toolbar-left">
         <span id="section-title" class="sv-section-heading">ملفاتي</span>
@@ -257,7 +269,7 @@
     </section>
   </main>
 
-  <!-- Native-Feel Bottom Action Sheet (3-Dots Menu) -->
+  <!-- Native-Feel Bottom Action Sheet (3-Dots Menu + Rename + QR!) -->
   <div id="action-sheet-backdrop" class="sv-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sv-sheet">
       <div class="sv-sheet-handle"></div>
@@ -280,6 +292,14 @@
         <button id="sheet-share" class="sv-sheet-btn" type="button">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           <span id="sheet-share-label">نسخ رابط المشاركة</span>
+        </button>
+        <button id="sheet-qr" class="sv-sheet-btn" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>
+          <span>عرض كود QR للملف</span>
+        </button>
+        <button id="sheet-rename" class="sv-sheet-btn" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>إعادة تسمية الملف</span>
         </button>
         <button id="sheet-direct" class="sv-sheet-btn" type="button">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -305,7 +325,54 @@
     </div>
   </div>
 
-  <!-- Built-in Universal Media Preview Modal (Image + Video + Audio!) -->
+  <!-- Rename File Modal -->
+  <div id="rename-backdrop" class="sv-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+    <div class="sv-sheet">
+      <div class="sv-sheet-handle"></div>
+      <div class="sv-sheet-head">
+        <div>
+          <div id="rename-modal-title" class="sv-sheet-title">إعادة تسمية الملف</div>
+          <div class="sv-sheet-sub">يُحفظ الامتداد الأصلي تلقائياً لضمان عمل الملف</div>
+        </div>
+        <button id="rename-close" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إلغاء</button>
+      </div>
+      <form id="rename-form" class="sv-form" style="gap:14px;">
+        <div class="sv-rename-input-group">
+          <input id="rename-input" type="text" maxlength="220" placeholder="اكتب الاسم الجديد للملف" required />
+          <span id="rename-ext-badge" class="sv-rename-ext-badge">.file</span>
+        </div>
+        <div class="sv-row" style="justify-content:flex-end;">
+          <button id="rename-save-btn" class="sv-btn sv-btn-full" type="submit">حفظ الاسم الجديد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Instant QR Code Modal -->
+  <div id="qr-backdrop" class="sv-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="sv-sheet">
+      <div class="sv-sheet-handle"></div>
+      <div class="sv-sheet-head">
+        <div style="min-width:0; flex:1;">
+          <div id="qr-modal-title" class="sv-sheet-title">كود QR للملف</div>
+          <div class="sv-sheet-sub">امسح الكود بكاميرا أي هاتف لفتح وتحميل الملف فوراً</div>
+        </div>
+        <button id="qr-close" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إغلاق</button>
+      </div>
+      <div class="sv-qr-stage">
+        <div class="sv-qr-frame">
+          <canvas id="qr-canvas"></canvas>
+        </div>
+        <div id="qr-url-preview" class="sv-qr-url"></div>
+        <div class="sv-row" style="width:100%;">
+          <button id="qr-download-btn" class="sv-btn sv-btn-sm" style="flex:1;" type="button">حفظ كود QR كصورة</button>
+          <button id="qr-copy-btn" class="sv-btn sv-btn-soft sv-btn-sm" style="flex:1;" type="button">نسخ الرابط</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-in Universal Media Preview Modal -->
   <div id="lightbox" class="sv-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="sv-lightbox-inner">
       <div class="sv-row" style="justify-content:space-between; flex-wrap:nowrap;">
@@ -329,10 +396,12 @@
       isVideoExtension,
       isAudioExtension,
       getFileExtension,
+      splitFilename,
       getFileCategory,
       validateFileForUpload,
       watchUserFiles,
       uploadUserFile,
+      renameUserFile,
       toggleFilePublicShare,
       deleteUserFile,
       triggerSmartDownload,
@@ -340,8 +409,9 @@
       shareOrCopyLink,
       getFavoriteIds,
       toggleFavoriteId
-    } from "./app.js";
-    import { mountLayout, showToast } from "./layout.js";
+    } from "./app.js?v=4.0";
+    import { mountLayout, showToast } from "./layout.js?v=4.0";
+    import { renderQrToCanvas, downloadQrPng } from "./qr.js?v=4.0";
 
     const CAT_LABELS = {
       all: "كل الملفات",
@@ -391,6 +461,17 @@
     const sheetPrivacyLabel = document.getElementById("sheet-privacy-label");
     const sheetFavLabel = document.getElementById("sheet-fav-label");
 
+    const renameBackdrop = document.getElementById("rename-backdrop");
+    const renameForm = document.getElementById("rename-form");
+    const renameInput = document.getElementById("rename-input");
+    const renameExtBadge = document.getElementById("rename-ext-badge");
+    const renameSaveBtn = document.getElementById("rename-save-btn");
+
+    const qrBackdrop = document.getElementById("qr-backdrop");
+    const qrModalTitle = document.getElementById("qr-modal-title");
+    const qrCanvas = document.getElementById("qr-canvas");
+    const qrUrlPreview = document.getElementById("qr-url-preview");
+
     const lightbox = document.getElementById("lightbox");
     const lbTitle = document.getElementById("lb-title");
     const lbBody = document.getElementById("lb-body");
@@ -412,6 +493,9 @@
     let selectMode = false;
     let selectedIds = new Set();
     let activeSheetItem = null;
+    let activeRenameItem = null;
+    let activeQrUrl = "";
+    let activeQrName = "";
     let lightboxItem = null;
     let isUploading = false;
     let activeAbortController = null;
@@ -580,9 +664,7 @@
     });
 
     capsuleCancelBtn.addEventListener("click", () => {
-      if (activeAbortController) {
-        activeAbortController.abort();
-      }
+      if (activeAbortController) activeAbortController.abort();
     });
 
     fileInput.addEventListener("change", () => {
@@ -609,7 +691,7 @@
     });
 
     window.addEventListener("paste", (e) => {
-      if (isUploading) return;
+      if (isUploading || renameBackdrop.classList.contains("open")) return;
       const items = e.clipboardData?.files;
       if (items && items.length) {
         addFiles(items);
@@ -626,6 +708,97 @@
 
     document.getElementById("close-result-btn").addEventListener("click", () => {
       resultCard.classList.remove("show");
+    });
+
+    // Open Instant QR Modal
+    async function openQrForItem(item) {
+      if (!item) return;
+      const isPub = item.isPublic !== false;
+      if (!isPub) {
+        try {
+          await toggleFilePublicShare(currentUser.uid, item.id, item, true);
+          showToast("تم تفعيل المشاركة العامة لتوليد كود QR.", "info");
+        } catch (err) {
+          showToast("تعذر تفعيل المشاركة: " + err.message, "error");
+          return;
+        }
+      }
+      const shareUrl = `${getBaseUrl()}file.html?id=${encodeURIComponent(item.id)}&shared=1`;
+      activeQrUrl = shareUrl;
+      activeQrName = item.name || "SkyVault";
+      qrModalTitle.textContent = activeQrName;
+      qrUrlPreview.textContent = shareUrl;
+      try {
+        renderQrToCanvas(qrCanvas, shareUrl, { sizePx: 300 });
+        qrBackdrop.classList.add("open");
+      } catch (err) {
+        showToast(err.message || "تعذر توليد كود QR.", "error");
+      }
+    }
+
+    function closeQrModal() {
+      qrBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("qr-close").addEventListener("click", closeQrModal);
+    qrBackdrop.addEventListener("click", (e) => {
+      if (e.target === qrBackdrop) closeQrModal();
+    });
+    document.getElementById("qr-copy-btn").addEventListener("click", async () => {
+      const ok = await copyToClipboard(activeQrUrl);
+      showToast(ok ? "تم نسخ رابط الملف." : "تعذر النسخ.", ok ? "success" : "error");
+    });
+    document.getElementById("qr-download-btn").addEventListener("click", () => {
+      if (!activeQrUrl) return;
+      downloadQrPng(activeQrUrl, `QR_${activeQrName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 40)}.png`, activeQrName);
+      showToast("تم حفظ صورة كود QR على جهازك!", "success");
+    });
+
+    // Rename Modal Controller
+    function openRenameModal(item) {
+      if (!item) return;
+      activeRenameItem = item;
+      const parts = splitFilename(item.name || "", item.ext || "");
+      renameInput.value = parts.base;
+      renameExtBadge.textContent = parts.ext ? `.${parts.ext}` : "";
+      renameExtBadge.style.display = parts.ext ? "inline-flex" : "none";
+      renameBackdrop.classList.add("open");
+      setTimeout(() => {
+        renameInput.focus();
+        renameInput.select();
+      }, 60);
+    }
+
+    function closeRenameModal() {
+      renameBackdrop.classList.remove("open");
+      activeRenameItem = null;
+    }
+
+    document.getElementById("rename-close").addEventListener("click", closeRenameModal);
+    renameBackdrop.addEventListener("click", (e) => {
+      if (e.target === renameBackdrop) closeRenameModal();
+    });
+
+    renameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeRenameItem || !currentUser) return;
+      const newVal = renameInput.value.trim();
+      if (!newVal) {
+        showToast("يرجى كتابة اسم صالح.", "error");
+        return;
+      }
+      renameSaveBtn.disabled = true;
+      renameSaveBtn.textContent = "جاري الحفظ...";
+      try {
+        await renameUserFile(currentUser.uid, activeRenameItem.id, activeRenameItem, newVal);
+        showToast("تم تغيير اسم الملف بنجاح!", "success");
+        closeRenameModal();
+      } catch (err) {
+        showToast("فشل تغيير الاسم: " + err.message, "error");
+      } finally {
+        renameSaveBtn.disabled = false;
+        renameSaveBtn.textContent = "حفظ الاسم الجديد";
+      }
     });
 
     function showUploadedResults(uploadedItems) {
@@ -666,6 +839,13 @@
             else if (res === "shared") showToast("تمت المشاركة بنجاح.", "success");
           });
           btnWrap.appendChild(copyBtn);
+
+          const qrBtn = document.createElement("button");
+          qrBtn.type = "button";
+          qrBtn.className = "sv-btn sv-btn-secondary sv-btn-sm";
+          qrBtn.textContent = "QR";
+          qrBtn.addEventListener("click", () => openQrForItem(item));
+          btnWrap.appendChild(qrBtn);
         }
 
         const openLink = document.createElement("a");
@@ -764,14 +944,31 @@
 
     function updateCategoryStats(items) {
       const counts = { all: 0, images: 0, video: 0, audio: 0, docs: 0, apps: 0 };
-      let totalBytes = 0;
+      let totalBytes = 0, imgBytes = 0, docBytes = 0, otherBytes = 0;
+      let pubCount = 0, privCount = 0;
 
       for (const item of items) {
         counts.all += 1;
-        totalBytes += item.size || 0;
+        const sz = item.size || 0;
+        totalBytes += sz;
+        if (item.isPublic !== false) pubCount += 1;
+        else privCount += 1;
+
         const cat = getFileCategory(item.ext);
         if (counts[cat] !== undefined) counts[cat] += 1;
+        if (cat === "images") imgBytes += sz;
+        else if (cat === "docs") docBytes += sz;
+        else otherBytes += sz;
       }
+
+      document.getElementById("strip-size").textContent = formatFileSize(totalBytes);
+      document.getElementById("strip-total").textContent = String(counts.all);
+      document.getElementById("strip-public").textContent = String(pubCount);
+      document.getElementById("strip-private").textContent = String(privCount);
+      const denom = totalBytes || 1;
+      document.getElementById("strip-seg-img").style.width = `${(imgBytes / denom) * 100}%`;
+      document.getElementById("strip-seg-doc").style.width = `${(docBytes / denom) * 100}%`;
+      document.getElementById("strip-seg-other").style.width = `${(otherBytes / denom) * 100}%`;
 
       document.getElementById("cat-meta-all").textContent = `${counts.all} ملف • ${formatFileSize(totalBytes)}`;
       document.getElementById("cat-meta-images").textContent = `${counts.images} صورة`;
@@ -843,7 +1040,6 @@
       }
     });
 
-    // Bottom Sheet Controller (MediaFire 3-Dots Experience)
     function openActionSheet(item) {
       activeSheetItem = item;
       const isPub = item.isPublic !== false;
@@ -872,6 +1068,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (sheetBackdrop.classList.contains("open")) closeActionSheet();
+        if (renameBackdrop.classList.contains("open")) closeRenameModal();
+        if (qrBackdrop.classList.contains("open")) closeQrModal();
         if (lightbox.classList.contains("open")) closeMediaModal();
       }
     });
@@ -910,6 +1108,18 @@
       const it = activeSheetItem;
       closeActionSheet();
       if (it) await handleShareItem(it);
+    });
+
+    document.getElementById("sheet-qr").addEventListener("click", async () => {
+      const it = activeSheetItem;
+      closeActionSheet();
+      if (it) await openQrForItem(it);
+    });
+
+    document.getElementById("sheet-rename").addEventListener("click", () => {
+      const it = activeSheetItem;
+      closeActionSheet();
+      if (it) openRenameModal(it);
     });
 
     document.getElementById("sheet-direct").addEventListener("click", async () => {
@@ -1191,7 +1401,6 @@
         mainInfo.appendChild(metaEl);
         body.appendChild(mainInfo);
 
-        // MediaFire Clean Quick Actions: Share Link + Download + 3-Dots Bottom Sheet
         const qa = document.createElement("div");
         qa.className = "sv-quick-actions";
 
@@ -1272,7 +1481,6 @@
       renderFiles();
     });
 
-    // Save preferred view mode (Grid or MediaFire List)
     const savedView = localStorage.getItem("sv_view_mode") || "grid";
     if (savedView === "list") {
       filesGrid.classList.add("is-list");

@@ -4,8 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
-  <title>SkyVault — تفاصيل وتحميل الملف</title>
+  <meta name="description" content="تحميل مباشر وسريع وبدون إعلانات عبر سحابة SkyVault." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SkyVault" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="SkyVault — تحميل ومعاينة الملف" />
+  <meta property="og:description" content="تحميل مباشر وسريع وبدون إعلانات عبر سحابة SkyVault." />
+  <meta property="og:url" content="https://basher-hn.github.io/skyvault/file.html" />
+  <meta property="og:image" content="https://basher-hn.github.io/skyvault/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SkyVault — تحميل ومعاينة الملف" />
+  <meta name="twitter:description" content="تحميل مباشر وسريع وبدون إعلانات عبر سحابة SkyVault." />
+  <meta name="twitter:image" content="https://basher-hn.github.io/skyvault/og-cover.png" />
+  <title>SkyVault — تحميل ومعاينة الملف</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,8 +26,8 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="manifest" href="./manifest.json?v=4.0" />
+  <link rel="stylesheet" href="./style.css?v=4.0" />
 </head>
 <body>
   <main class="sv-main sv-main-narrow">
@@ -23,7 +36,10 @@
         <h1 id="file-name" class="sv-page-title">جاري تحميل الملف...</h1>
         <p id="file-meta" class="sv-muted">يرجى الانتظار قليلاً</p>
       </div>
-      <a id="back-link" class="sv-btn sv-btn-secondary sv-btn-sm" href="./index.html">الرئيسية</a>
+      <div class="sv-row" style="gap:8px;">
+        <button id="owner-rename-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button" style="display:none;">تغيير الاسم</button>
+        <a id="back-link" class="sv-btn sv-btn-secondary sv-btn-sm" href="./index.html">الرئيسية</a>
+      </div>
     </div>
 
     <section class="sv-card sv-form">
@@ -105,13 +121,22 @@
             <span>رابط التحميل المباشر جاهز الآن</span>
           </span>
 
-          <button id="download-btn" class="sv-btn sv-btn-success sv-btn-lg sv-download-main-btn" type="button">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span id="download-btn-label">تحميل مباشر الآن</span>
-          </button>
+          <div class="sv-row" style="justify-content:center; width:100%;">
+            <button id="download-btn" class="sv-btn sv-btn-success sv-btn-lg sv-download-main-btn" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="download-btn-label">تحميل مباشر الآن</span>
+            </button>
+
+            <button id="open-qr-btn" class="sv-btn sv-btn-secondary sv-btn-lg" type="button" style="display:none;">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/>
+              </svg>
+              <span>كود QR</span>
+            </button>
+          </div>
 
           <div id="dl-progress-box" class="sv-progress-box" style="width:100%; max-width:360px; margin-top:4px;">
             <div class="sv-progress-head" style="color:var(--success);">
@@ -157,21 +182,69 @@
     </section>
   </main>
 
+  <!-- QR Modal -->
+  <div id="qr-backdrop" class="sv-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="sv-sheet">
+      <div class="sv-sheet-handle"></div>
+      <div class="sv-sheet-head">
+        <div style="min-width:0; flex:1;">
+          <div id="qr-modal-title" class="sv-sheet-title">كود QR للملف</div>
+          <div class="sv-sheet-sub">امسح الكود بكاميرا أي هاتف لفتح وتحميل الملف فوراً</div>
+        </div>
+        <button id="qr-close" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إغلاق</button>
+      </div>
+      <div class="sv-qr-stage">
+        <div class="sv-qr-frame">
+          <canvas id="qr-canvas"></canvas>
+        </div>
+        <div id="qr-url-preview" class="sv-qr-url"></div>
+        <div class="sv-row" style="width:100%;">
+          <button id="qr-download-btn" class="sv-btn sv-btn-sm" style="flex:1;" type="button">حفظ كود QR كصورة</button>
+          <button id="qr-copy-btn" class="sv-btn sv-btn-soft sv-btn-sm" style="flex:1;" type="button">نسخ الرابط</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal (Owner Only) -->
+  <div id="rename-backdrop" class="sv-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+    <div class="sv-sheet">
+      <div class="sv-sheet-handle"></div>
+      <div class="sv-sheet-head">
+        <div>
+          <div id="rename-modal-title" class="sv-sheet-title">إعادة تسمية الملف</div>
+          <div class="sv-sheet-sub">يُحفظ الامتداد الأصلي تلقائياً</div>
+        </div>
+        <button id="rename-close" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">إلغاء</button>
+      </div>
+      <form id="rename-form" class="sv-form" style="gap:14px;">
+        <div class="sv-rename-input-group">
+          <input id="rename-input" type="text" maxlength="220" placeholder="اكتب الاسم الجديد للملف" required />
+          <span id="rename-ext-badge" class="sv-rename-ext-badge">.file</span>
+        </div>
+        <button id="rename-save-btn" class="sv-btn sv-btn-full" type="submit">حفظ الاسم الجديد</button>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import {
       SITE_CONFIG,
       formatFileSize,
       formatDate,
+      splitFilename,
       isImageExtension,
       isVideoExtension,
       isAudioExtension,
       getFileDetails,
+      renameUserFile,
       incrementSharedDownloads,
       triggerSmartDownload,
       copyToClipboard,
       shareOrCopyLink
-    } from "./app.js";
-    import { mountLayout, showToast } from "./layout.js";
+    } from "./app.js?v=4.0";
+    import { mountLayout, showToast } from "./layout.js?v=4.0";
+    import { renderQrToCanvas, downloadQrPng } from "./qr.js?v=4.0";
 
     const COUNTDOWN_SECONDS = SITE_CONFIG.countdownSeconds || 8;
     const params = new URLSearchParams(window.location.search);
@@ -179,6 +252,7 @@
     const isSharedMode = params.get("shared") === "1";
 
     const backLink = document.getElementById("back-link");
+    const ownerRenameBtn = document.getElementById("owner-rename-btn");
     const nameEl = document.getElementById("file-name");
     const metaEl = document.getElementById("file-meta");
     const previewStage = document.getElementById("preview-stage");
@@ -200,17 +274,30 @@
 
     const downloadBtn = document.getElementById("download-btn");
     const downloadBtnLabel = document.getElementById("download-btn-label");
+    const openQrBtn = document.getElementById("open-qr-btn");
     const dlProgressBox = document.getElementById("dl-progress-box");
     const dlProgressLabel = document.getElementById("dl-progress-label");
     const dlProgressPct = document.getElementById("dl-progress-pct");
     const dlProgressBar = document.getElementById("dl-progress-bar");
     const statusAlert = document.getElementById("status-alert");
 
+    const qrBackdrop = document.getElementById("qr-backdrop");
+    const qrModalTitle = document.getElementById("qr-modal-title");
+    const qrCanvas = document.getElementById("qr-canvas");
+    const qrUrlPreview = document.getElementById("qr-url-preview");
+
+    const renameBackdrop = document.getElementById("rename-backdrop");
+    const renameForm = document.getElementById("rename-form");
+    const renameInput = document.getElementById("rename-input");
+    const renameExtBadge = document.getElementById("rename-ext-badge");
+    const renameSaveBtn = document.getElementById("rename-save-btn");
+
     const RADIUS = 58;
     const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
     timerProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
     timerProgress.style.strokeDashoffset = "0";
 
+    let currentUser = null;
     let currentFile = null;
     let countdownStarted = false;
     let timerInterval = null;
@@ -293,10 +380,12 @@
 
       if (data.isShared) {
         shareField.style.display = "grid";
+        openQrBtn.style.display = "inline-flex";
         privateNotice.className = "sv-alert";
         privateNotice.textContent = "";
       } else {
         shareField.style.display = "none";
+        openQrBtn.style.display = "none";
         privateNotice.className = "sv-alert show warning";
         privateNotice.textContent = "هذا الملف مضبوط كـ (خاص) — صفحة المشاركة العامة غير مفعّلة له حالياً.";
       }
@@ -361,6 +450,7 @@
       document.title = `${data.name || "ملف"} — ${SITE_CONFIG.siteName || "SkyVault"}`;
       nameEl.textContent = data.name || "ملف";
       metaEl.textContent = `بواسطة ${data.ownerName || "مستخدم"} • رُفع في ${formatDate(data.createdAt)}`;
+      ownerRenameBtn.style.display = data.isOwner ? "inline-flex" : "none";
 
       document.getElementById("meta-size").textContent = formatFileSize(data.size || 0);
       document.getElementById("meta-ext").textContent = (data.ext || "FILE").toUpperCase();
@@ -370,6 +460,71 @@
       renderLockedPreview(data);
       startCountdown(data);
     }
+
+    // QR Controls
+    openQrBtn.addEventListener("click", () => {
+      if (!currentFile) return;
+      const shareUrl = shareInput.value;
+      qrModalTitle.textContent = currentFile.name || "SkyVault";
+      qrUrlPreview.textContent = shareUrl;
+      try {
+        renderQrToCanvas(qrCanvas, shareUrl, { sizePx: 300 });
+        qrBackdrop.classList.add("open");
+      } catch (err) {
+        showToast(err.message || "تعذر توليد كود QR.", "error");
+      }
+    });
+    document.getElementById("qr-close").addEventListener("click", () => qrBackdrop.classList.remove("open"));
+    qrBackdrop.addEventListener("click", (e) => { if (e.target === qrBackdrop) qrBackdrop.classList.remove("open"); });
+    document.getElementById("qr-copy-btn").addEventListener("click", async () => {
+      const ok = await copyToClipboard(shareInput.value);
+      showToast(ok ? "تم نسخ الرابط." : "تعذر النسخ.", ok ? "success" : "error");
+    });
+    document.getElementById("qr-download-btn").addEventListener("click", () => {
+      const n = currentFile?.name || "SkyVault";
+      downloadQrPng(shareInput.value, `QR_${n.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 40)}.png`, n);
+      showToast("تم حفظ صورة كود QR.", "success");
+    });
+
+    // Owner Rename Controls
+    ownerRenameBtn.addEventListener("click", () => {
+      if (!currentFile) return;
+      const parts = splitFilename(currentFile.name || "", currentFile.ext || "");
+      renameInput.value = parts.base;
+      renameExtBadge.textContent = parts.ext ? `.${parts.ext}` : "";
+      renameExtBadge.style.display = parts.ext ? "inline-flex" : "none";
+      renameBackdrop.classList.add("open");
+      setTimeout(() => { renameInput.focus(); renameInput.select(); }, 60);
+    });
+    document.getElementById("rename-close").addEventListener("click", () => renameBackdrop.classList.remove("open"));
+    renameBackdrop.addEventListener("click", (e) => { if (e.target === renameBackdrop) renameBackdrop.classList.remove("open"); });
+
+    renameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentFile || !currentUser) return;
+      renameSaveBtn.disabled = true;
+      renameSaveBtn.textContent = "جاري الحفظ...";
+      try {
+        const finalName = await renameUserFile(currentUser.uid, currentFile.id, currentFile, renameInput.value);
+        currentFile.name = finalName;
+        nameEl.textContent = finalName;
+        document.title = `${finalName} — ${SITE_CONFIG.siteName || "SkyVault"}`;
+        renameBackdrop.classList.remove("open");
+        showToast("تم تغيير اسم الملف بنجاح!", "success");
+      } catch (err) {
+        showToast("فشل تغيير الاسم: " + err.message, "error");
+      } finally {
+        renameSaveBtn.disabled = false;
+        renameSaveBtn.textContent = "حفظ الاسم الجديد";
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        qrBackdrop.classList.remove("open");
+        renameBackdrop.classList.remove("open");
+      }
+    });
 
     downloadBtn.addEventListener("click", async () => {
       if (!currentFile?.publicUrl) return;
@@ -433,6 +588,7 @@
       activePage: "my-files",
       requireAuth: false,
       onAuth: async (user) => {
+        currentUser = user;
         if (user) {
           backLink.href = "./my-files.html";
           backLink.textContent = "رجوع إلى ملفاتي";
@@ -449,7 +605,12 @@
           return;
         }
 
-        if (currentFile) return;
+        if (currentFile) {
+          currentFile.isOwner = Boolean(user && currentFile.uid === user.uid);
+          ownerRenameBtn.style.display = currentFile.isOwner ? "inline-flex" : "none";
+          ownerSkipBtn.style.display = currentFile.isOwner ? "inline-flex" : "none";
+          return;
+        }
 
         try {
           const data = await getFileDetails(fileId, user, isSharedMode);

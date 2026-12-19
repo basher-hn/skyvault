@@ -4,7 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="SkyVault — سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك." />
+  <meta name="description" content="سحابة عربية فخمة وسريعة لرفع ومشاركة الصور والملفات مع أكواد QR وتشغيل مباشر بدون إعلانات." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SkyVault" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="SkyVault — سحابة فخمة واستضافة ملفات وصور" />
+  <meta property="og:description" content="سحابة عربية فخمة وسريعة لرفع ومشاركة الصور والملفات مع أكواد QR وتشغيل مباشر بدون إعلانات." />
+  <meta property="og:url" content="https://basher-hn.github.io/skyvault/" />
+  <meta property="og:image" content="https://basher-hn.github.io/skyvault/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SkyVault — سحابة فخمة واستضافة ملفات وصور" />
+  <meta name="twitter:description" content="سحابة عربية فخمة وسريعة لرفع ومشاركة الصور والملفات مع أكواد QR وتشغيل مباشر بدون إعلانات." />
+  <meta name="twitter:image" content="https://basher-hn.github.io/skyvault/og-cover.png" />
   <title>SkyVault — سحابة فخمة واستضافة ملفات وصور</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,8 +26,8 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="manifest" href="./manifest.json?v=4.0" />
+  <link rel="stylesheet" href="./style.css?v=4.0" />
 </head>
 <body>
   <main class="sv-main">
@@ -90,8 +103,8 @@
       signInWithGoogle,
       completeGoogleRedirectIfAny,
       syncUserProfile
-    } from "./app.js";
-    import { mountLayout, showToast } from "./layout.js";
+    } from "./app.js?v=4.0";
+    import { mountLayout, showToast } from "./layout.js?v=4.0";
 
     const siteName = SITE_CONFIG.siteName || "SkyVault";
     const maxMB = SITE_CONFIG.maxFileSizeMB || 50;
