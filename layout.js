@@ -80,6 +80,170 @@ function isIosSafari() {
   return /iP(hone|ad|od)/i.test(ua) && /WebKit/i.test(ua) && !/CriOS|FxiOS|OPiOS/i.test(ua);
 }
 
+function initPullToRefresh() {
+  if (window.__svPtrInit) return;
+  window.__svPtrInit = true;
+
+  const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  if (!isTouchDevice) return;
+
+  const THRESHOLD = 74;
+  const MAX_PULL = 126;
+  const RING_CIRC = 88;
+
+  const ptr = document.createElement("div");
+  ptr.className = "sv-ptr";
+  ptr.setAttribute("aria-hidden", "true");
+  ptr.innerHTML = `
+    <div class="sv-ptr-pill">
+      <div class="sv-ptr-orbit">
+        <svg class="sv-ptr-ring" viewBox="0 0 34 34" width="34" height="34">
+          <circle class="sv-ptr-ring-bg" cx="17" cy="17" r="14"></circle>
+          <circle class="sv-ptr-ring-fg" cx="17" cy="17" r="14" stroke-dasharray="${RING_CIRC}" stroke-dashoffset="${RING_CIRC}"></circle>
+        </svg>
+        <svg class="sv-ptr-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </div>
+      <span class="sv-ptr-text">اسحب للتحديث</span>
+    </div>
+  `;
+  document.body.appendChild(ptr);
+
+  const ringFg = ptr.querySelector(".sv-ptr-ring-fg");
+  const iconEl = ptr.querySelector(".sv-ptr-icon");
+  const textEl = ptr.querySelector(".sv-ptr-text");
+
+  let startX = 0;
+  let startY = 0;
+  let pullDistance = 0;
+  let tracking = false;
+  let active = false;
+  let ready = false;
+  let refreshing = false;
+
+  const hasOpenOverlay = () =>
+    Boolean(
+      document.querySelector(".sv-sheet-backdrop.open, .sv-lightbox.open, .sv-mobile-menu.open")
+    );
+
+  const isInsideScrollable = (target) => {
+    let el = target;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.matches?.("input, textarea, select, [contenteditable='true']")) return true;
+      const oy = window.getComputedStyle(el).overflowY;
+      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 2 && el.scrollTop > 0) {
+        return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+
+  const getScrollTop = () => window.scrollY || document.documentElement.scrollTop || 0;
+
+  const resetUi = () => {
+    ptr.classList.remove("is-pulling", "is-visible", "is-ready", "is-refreshing");
+    ptr.style.transform = "";
+    ptr.style.opacity = "";
+    ringFg.style.strokeDashoffset = String(RING_CIRC);
+    iconEl.style.transform = "";
+    textEl.textContent = "اسحب للتحديث";
+    pullDistance = 0;
+    tracking = false;
+    active = false;
+    ready = false;
+  };
+
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      if (refreshing || e.touches.length !== 1) return;
+      if (getScrollTop() > 1 || hasOpenOverlay() || isInsideScrollable(e.target)) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      pullDistance = 0;
+      tracking = true;
+      active = false;
+      ready = false;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!tracking || refreshing || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (!active) {
+        if (dy < 6 || Math.abs(dx) > Math.abs(dy) || getScrollTop() > 1) {
+          if (dy < -4 || Math.abs(dx) > 10) tracking = false;
+          return;
+        }
+        active = true;
+        ptr.classList.add("is-pulling", "is-visible");
+      }
+
+      if (dy <= 0) {
+        resetUi();
+        return;
+      }
+
+      if (e.cancelable) e.preventDefault();
+
+      pullDistance = MAX_PULL * (1 - Math.exp(-dy / 170));
+      const progress = Math.min(1, pullDistance / THRESHOLD);
+
+      ptr.style.transform = `translate3d(-50%, ${Math.round(pullDistance - 12)}px, 0) scale(${(0.86 + progress * 0.14).toFixed(3)})`;
+      ptr.style.opacity = String(Math.min(1, progress * 1.4).toFixed(2));
+      ringFg.style.strokeDashoffset = String((RING_CIRC * (1 - progress)).toFixed(1));
+      iconEl.style.transform = `rotate(${Math.round(progress * 210)}deg)`;
+
+      const nowReady = pullDistance >= THRESHOLD;
+      if (nowReady !== ready) {
+        ready = nowReady;
+        ptr.classList.toggle("is-ready", ready);
+        textEl.textContent = ready ? "أفلت للتحديث" : "اسحب للتحديث";
+        if (ready && typeof navigator.vibrate === "function") {
+          try { navigator.vibrate(12); } catch {}
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  const finishPull = () => {
+    if (!tracking) return;
+    tracking = false;
+
+    if (!active) return;
+    active = false;
+    ptr.classList.remove("is-pulling");
+
+    if (ready) {
+      refreshing = true;
+      ptr.classList.add("is-refreshing", "is-visible");
+      ptr.style.transform = "translate3d(-50%, 66px, 0) scale(1)";
+      ptr.style.opacity = "1";
+      ringFg.style.strokeDashoffset = String(RING_CIRC * 0.25);
+      iconEl.style.transform = "";
+      textEl.textContent = "جاري التحديث...";
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 420);
+    } else {
+      resetUi();
+    }
+  };
+
+  window.addEventListener("touchend", finishPull, { passive: true });
+  window.addEventListener("touchcancel", finishPull, { passive: true });
+}
+
 export function mountLayout({
   activePage = "",
   requireAuth = false,
@@ -89,6 +253,7 @@ export function mountLayout({
 } = {}) {
   initTheme();
   registerServiceWorker();
+  initPullToRefresh();
 
   const siteName = SITE_CONFIG.siteName || "SkyVault";
   const version = SITE_CONFIG.version || "4.0";
