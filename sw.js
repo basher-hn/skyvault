@@ -1,4 +1,4 @@
-const CACHE_NAME = "skyvault-v14";
+const CACHE_NAME = "skyvault-v15";
 
 const CORE_ASSETS = [
   "./",
