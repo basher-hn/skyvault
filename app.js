@@ -279,6 +279,7 @@ export function toggleFavoriteId(uid, fileId) {
   return { added, set: setObj };
 }
 
+
 export const DEFAULT_PROFILE_COVER = "./profile-cover.png?v=4.1";
 
 export function isSafeImageUrl(url) {
@@ -292,6 +293,7 @@ export function extractImageUrlFromText(str = "") {
   const raw = String(str || "").trim();
   if (!raw) return { text: "", imageUrl: "" };
 
+  // 1. Check <img ... src="https://..."> embed code
   const imgTagMatch = raw.match(/<img\b[^>]*\bsrc\s*=\s*(?:"(https:\/\/[^"\s<>]+)"|'(https:\/\/[^'\s<>]+)')[^>]*>/i);
   if (imgTagMatch) {
     const url = (imgTagMatch[1] || imgTagMatch[2] || "").trim();
@@ -301,6 +303,7 @@ export function extractImageUrlFromText(str = "") {
     }
   }
 
+  // 2. Check direct https:// image URL (by extension or known storage URLs)
   const urlMatch = raw.match(/https:\/\/[^\s<>"']+/i);
   if (urlMatch) {
     const candidate = urlMatch[0].replace(/[),.;]+$/, "");
@@ -396,6 +399,7 @@ export async function uploadBioImage(user, file) {
   if (file.size > 5 * 1024 * 1024) {
     throw new Error("حجم صورة النبذة يجب أن يكون أقل من 5 MB.");
   }
+  // مسار قصير جداً حتى يوافق حد الـ 200 حرف في قواعد Firebase الحالية
   const path = `${user.uid}/b/b${Date.now().toString(36)}.${ext}`;
   const { publicUrl } = await uploadBlobToActiveProvider(path, file);
   return { publicUrl, storagePath: path };
@@ -450,30 +454,6 @@ export async function syncUserProfile(user) {
   return payload;
 }
 
-export async function syncOwnerNameOnUserFiles(uid, newOwnerName) {
-  if (!uid) return 0;
-  const cleanName = String(newOwnerName || "").trim().slice(0, 80) || "User";
-  const snap = await get(ref(db, `userFiles/${uid}`));
-  if (!snap.exists()) return 0;
-
-  const updates = {};
-  let publicCount = 0;
-
-  snap.forEach((child) => {
-    const fileId = child.key;
-    const val = child.val() || {};
-    if (val.ownerName !== cleanName) {
-      updates[`userFiles/${uid}/${fileId}/ownerName`] = cleanName;
-    }
-    if (val.isPublic) publicCount += 1;
-  });
-
-  if (Object.keys(updates).length) {
-    await update(ref(db), updates);
-  }
-  return publicCount;
-}
-
 export async function saveUserProfile(user, { name, bio, photoURL }) {
   const userRef = ref(db, `users/${user.uid}`);
   const snap = await get(userRef);
@@ -500,7 +480,6 @@ export async function saveUserProfile(user, { name, bio, photoURL }) {
 
   await set(userRef, payload);
   cacheProfile(user.uid, payload);
-  await syncOwnerNameOnUserFiles(user.uid, safeName).catch(() => {});
   return payload;
 }
 
@@ -727,6 +706,7 @@ export async function uploadUserFile(
   return { id: newRef.key, ...payload };
 }
 
+// إعادة تسمية الملف بأمان مع الحفاظ على الصيغة وعدد التحميلات والتوافق الكامل مع قواعد Firebase الصارمة
 export async function renameUserFile(uid, fileId, record, newBaseName) {
   if (!uid || !fileId || !record) throw new Error("بيانات الملف غير مكتملة.");
   const cleanedBase = String(newBaseName || "")
@@ -746,8 +726,10 @@ export async function renameUserFile(uid, fileId, record, newBaseName) {
 
   if (finalName === record.name) return finalName;
 
+  // 1. تحديث سجل المالك في userFiles
   await update(ref(db, `userFiles/${uid}/${fileId}`), { name: finalName });
 
+  // 2. إذا كان الملف عاماً في shared، نعيد كتابته بأمان (حذف ثم إنشاء) لموافقة قواعد الحماية الصارمة والحفاظ على عدد التحميلات
   const sharedRef = ref(db, `shared/${fileId}`);
   const sharedSnap = await get(sharedRef).catch(() => null);
   if (sharedSnap && sharedSnap.exists()) {
