@@ -101,20 +101,12 @@
 
   <script type="module">
     import {
-      ref,
-      get,
-      update,
-      remove,
-      set
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
-    import {
-      db,
-      SITE_CONFIG,
       DEFAULT_PROFILE_COVER,
       isAdminEmail,
       getUserProfile,
       saveUserProfile,
       saveUserCover,
+      syncOwnerNameOnUserFiles,
       uploadAvatarImage,
       uploadCoverImage,
       uploadBioImage,
@@ -175,99 +167,6 @@
       statusAlert.textContent = msg;
     }
 
-    async function syncOwnerNameEverywhere(user, newName) {
-      const uid = user?.uid;
-      if (!uid) return { updatedFiles: 0, updatedShared: 0 };
-      const cleanName = String(newName || "").trim().slice(0, 80) || "User";
-      let updatedFiles = 0;
-      let updatedShared = 0;
-      const checkedSharedIds = new Set();
-
-      const syncSingleShared = async (fileId, fallbackVal = null) => {
-        if (!fileId || checkedSharedIds.has(fileId)) return;
-        checkedSharedIds.add(fileId);
-        const sharedRef = ref(db, `shared/${fileId}`);
-        const sharedSnap = await get(sharedRef).catch(() => null);
-        if (!sharedSnap || !sharedSnap.exists()) return;
-        const oldShared = sharedSnap.val() || {};
-        if (oldShared.uid !== uid || oldShared.ownerName === cleanName) return;
-
-        const storagePath = String(oldShared.storagePath || fallbackVal?.storagePath || "");
-        const publicUrl = String(oldShared.publicUrl || fallbackVal?.publicUrl || "");
-        const size = Number(oldShared.size || fallbackVal?.size || 0);
-        const providerRaw = String(
-          oldShared.storageProvider || fallbackVal?.storageProvider || SITE_CONFIG.storageProvider || "supabase"
-        ).toLowerCase();
-        const storageProvider = providerRaw === "firebase" ? "firebase" : "supabase";
-
-        if (
-          !storagePath.startsWith(`${uid}/`) ||
-          !publicUrl.startsWith("https://") ||
-          !(size > 0 && size <= 104857600)
-        ) {
-          return;
-        }
-
-        const nextShared = {
-          uid,
-          ownerName: cleanName,
-          name: String(oldShared.name || fallbackVal?.name || "file").slice(0, 250) || "file",
-          ext: String(oldShared.ext || fallbackVal?.ext || "bin").slice(0, 20) || "bin",
-          size,
-          mimeType: String(oldShared.mimeType || fallbackVal?.mimeType || "application/octet-stream").slice(0, 120),
-          storagePath: storagePath.slice(0, 300),
-          storageProvider,
-          publicUrl: publicUrl.slice(0, 600),
-          isPublic: true,
-          createdAt:
-            typeof oldShared.createdAt === "number"
-              ? oldShared.createdAt
-              : (typeof fallbackVal?.createdAt === "number" ? fallbackVal.createdAt : Date.now()),
-          downloads: typeof oldShared.downloads === "number" && oldShared.downloads >= 0 ? oldShared.downloads : 0
-        };
-
-        await remove(sharedRef);
-        await set(sharedRef, nextShared);
-        updatedShared += 1;
-      };
-
-      const userFilesSnap = await get(ref(db, `userFiles/${uid}`)).catch(() => null);
-      if (userFilesSnap && userFilesSnap.exists()) {
-        const entries = [];
-        userFilesSnap.forEach((child) => {
-          entries.push({ fileId: child.key, val: child.val() || {} });
-        });
-        for (const { fileId, val } of entries) {
-          try {
-            if (val.ownerName !== cleanName) {
-              await update(ref(db, `userFiles/${uid}/${fileId}`), { ownerName: cleanName });
-              updatedFiles += 1;
-            }
-            await syncSingleShared(fileId, val);
-          } catch {}
-        }
-      }
-
-      if (isAdminEmail(user.email)) {
-        const allSharedSnap = await get(ref(db, "shared")).catch(() => null);
-        if (allSharedSnap && allSharedSnap.exists()) {
-          const adminShared = [];
-          allSharedSnap.forEach((child) => {
-            const val = child.val() || {};
-            if (val.uid === uid && val.ownerName !== cleanName) {
-              adminShared.push({ fileId: child.key, val });
-            }
-          });
-          for (const { fileId, val } of adminShared) {
-            try {
-              await syncSingleShared(fileId, val);
-            } catch {}
-          }
-        }
-      }
-
-      return { updatedFiles, updatedShared };
-    }
 
     function updatePreview() {
       const n = nameInput.value.trim() || "اسمك هنا";
@@ -469,16 +368,22 @@
           if (localBioImgUrl) { URL.revokeObjectURL(localBioImgUrl); localBioImgUrl = null; }
         }
 
-        await saveUserProfile(currentUser, {
-          name: nameInput.value,
-          bio: finalBio,
-          photoURL: finalPhotoUrl
-        });
+        await saveUserProfile(
+          currentUser,
+          {
+            name: nameInput.value,
+            bio: finalBio,
+            photoURL: finalPhotoUrl
+          },
+          { syncFiles: false }
+        );
 
         await saveUserCover(currentUser, finalCoverUrl);
 
         setAlert("جاري مزامنة اسمك في ملفاتك القديمة...", "info");
-        const syncRes = await syncOwnerNameEverywhere(currentUser, nameInput.value);
+        const syncRes = await syncOwnerNameOnUserFiles(currentUser.uid, nameInput.value, {
+          isAdmin: isAdminEmail(currentUser.email)
+        });
         const syncedTotal = Math.max(syncRes.updatedFiles, syncRes.updatedShared);
 
         if (syncedTotal > 0) {
