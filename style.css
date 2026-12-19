@@ -102,6 +102,7 @@ html, body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
   transition: background-color 0.22s ease, color 0.22s ease;
 }
 
@@ -2566,4 +2567,137 @@ a {
     height: 38px;
     font-size: 10.5px;
   }
+}
+
+/* ====== SkyVault Custom Luxury Pull-to-Refresh ====== */
+.sv-ptr {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 75;
+  transform: translate3d(-50%, -74px, 0) scale(0.86);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  will-change: transform, opacity;
+}
+
+.sv-ptr.is-pulling {
+  transition: none;
+}
+
+.sv-ptr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+[data-theme="dark"] .sv-ptr-pill {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+}
+
+.sv-ptr.is-ready .sv-ptr-pill,
+.sv-ptr.is-refreshing .sv-ptr-pill {
+  border-color: var(--primary);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.28);
+}
+
+.sv-ptr.is-refreshing .sv-ptr-pill {
+  animation: svPtrPulse 1.1s ease-in-out infinite;
+}
+
+.sv-ptr-orbit {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-tint);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sv-ptr.is-ready .sv-ptr-orbit,
+.sv-ptr.is-refreshing .sv-ptr-orbit {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+}
+
+.sv-ptr-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.sv-ptr-ring-bg {
+  fill: none;
+  stroke: var(--ring-track);
+  stroke-width: 2.6;
+  opacity: 0.65;
+}
+
+.sv-ptr-ring-fg {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  transition: stroke 0.2s ease;
+}
+
+.sv-ptr.is-ready .sv-ptr-ring-bg,
+.sv-ptr.is-refreshing .sv-ptr-ring-bg {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+.sv-ptr.is-ready .sv-ptr-ring-fg,
+.sv-ptr.is-refreshing .sv-ptr-ring-fg {
+  stroke: #ffffff;
+}
+
+.sv-ptr-icon {
+  position: relative;
+  z-index: 2;
+  transition: transform 0.12s linear;
+}
+
+.sv-ptr.is-refreshing .sv-ptr-icon {
+  animation: svPtrSpin 0.72s linear infinite;
+}
+
+.sv-ptr.is-refreshing .sv-ptr-ring {
+  animation: svPtrSpin 1.1s linear infinite;
+}
+
+.sv-ptr-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  letter-spacing: -0.1px;
+}
+
+.sv-ptr.is-ready .sv-ptr-text,
+.sv-ptr.is-refreshing .sv-ptr-text {
+  color: var(--primary);
+}
+
+@keyframes svPtrSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes svPtrPulse {
+  0%, 100% { box-shadow: 0 12px 30px rgba(37, 99, 235, 0.26); }
+  50% { box-shadow: 0 14px 38px rgba(14, 165, 233, 0.42); }
 }
