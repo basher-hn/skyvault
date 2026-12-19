@@ -91,7 +91,9 @@
   </main>
 
   <script type="module">
+    import { ref, get } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
     import {
+      db,
       getAllSharedFiles,
       deleteUserFile,
       formatFileSize,
@@ -109,6 +111,7 @@
     const listEl = document.getElementById("admin-list");
 
     let sharedFiles = [];
+    let usersMap = {};
 
     function setAlert(msg, type = "info") {
       if (!msg) {
@@ -118,6 +121,30 @@
       }
       accessAlert.className = `sv-alert show ${type}`;
       accessAlert.textContent = msg;
+    }
+
+    function getLiveOwnerName(item) {
+      const liveName = item?.uid && usersMap[item.uid]?.name ? String(usersMap[item.uid].name).trim() : "";
+      return liveName || item?.ownerName || "غير معروف";
+    }
+
+    async function loadUsersMap() {
+      try {
+        const snap = await get(ref(db, "users"));
+        const map = {};
+        if (snap.exists()) {
+          snap.forEach((child) => {
+            const val = child.val() || {};
+            map[child.key] = {
+              name: typeof val.name === "string" ? val.name.trim() : "",
+              email: typeof val.email === "string" ? val.email.trim() : ""
+            };
+          });
+        }
+        return map;
+      } catch {
+        return {};
+      }
     }
 
     function updateStats(items) {
@@ -134,9 +161,13 @@
 
       let filtered = sharedFiles.filter((item) => {
         if (!q) return true;
+        const liveOwner = getLiveOwnerName(item).toLowerCase();
+        const email = (item.uid && usersMap[item.uid]?.email ? usersMap[item.uid].email : "").toLowerCase();
         return (
           (item.name || "").toLowerCase().includes(q) ||
+          liveOwner.includes(q) ||
           (item.ownerName || "").toLowerCase().includes(q) ||
+          email.includes(q) ||
           (item.uid || "").toLowerCase().includes(q)
         );
       });
@@ -157,6 +188,7 @@
       }
 
       for (const item of filtered) {
+        const liveOwner = getLiveOwnerName(item);
         const card = document.createElement("article");
         card.className = "sv-file-card";
 
@@ -196,7 +228,7 @@
         const ownerEl = document.createElement("div");
         ownerEl.className = "sv-file-meta";
         const ownerSpan = document.createElement("span");
-        ownerSpan.textContent = `المالك: ${item.ownerName || "غير معروف"}`;
+        ownerSpan.textContent = `المالك: ${liveOwner}`;
         const sizeSpan = document.createElement("span");
         sizeSpan.textContent = formatFileSize(item.size || 0);
         ownerEl.appendChild(ownerSpan);
@@ -256,7 +288,9 @@
     async function loadShared() {
       listEl.innerHTML = '<div class="sv-skeleton-card"></div><div class="sv-skeleton-card"></div><div class="sv-skeleton-card"></div>';
       try {
-        sharedFiles = await getAllSharedFiles();
+        const [files, users] = await Promise.all([getAllSharedFiles(), loadUsersMap()]);
+        sharedFiles = files;
+        usersMap = users;
         updateStats(sharedFiles);
         renderShared();
       } catch (err) {
