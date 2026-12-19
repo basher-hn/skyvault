@@ -7,7 +7,7 @@ import {
   getCachedProfile,
   applyAvatarWithFallback,
   registerServiceWorker
-} from "./app.js?v=4.0";
+} from "./app.js?v=4.1";
 
 const THEME_KEY = "sv_theme";
 

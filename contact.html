@@ -26,8 +26,8 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json?v=4.0" />
-  <link rel="stylesheet" href="./style.css?v=4.0" />
+  <link rel="manifest" href="./manifest.json?v=4.1" />
+  <link rel="stylesheet" href="./style.css?v=4.1" />
 </head>
 <body>
   <main class="sv-main sv-main-narrow">
@@ -65,8 +65,8 @@
     </section>
   </main>
   <script type="module">
-    import { SITE_CONFIG } from "./app.js?v=4.0";
-    import { mountLayout, showToast } from "./layout.js?v=4.0";
+    import { SITE_CONFIG } from "./app.js?v=4.1";
+    import { mountLayout, showToast } from "./layout.js?v=4.1";
     mountLayout({ activePage: "contact", requireAuth: false });
     const adminEmail = SITE_CONFIG.adminEmail || "hejjrs2@gmail.com";
     document.getElementById("site-title").textContent = `${SITE_CONFIG.siteName} — تواصل معنا`;

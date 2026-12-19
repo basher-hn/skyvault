@@ -1,4 +1,4 @@
-import { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG } from "./config.js?v=4.0";
+import { SITE_CONFIG, FIREBASE_CONFIG, SUPABASE_CONFIG } from "./config.js?v=4.1";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
@@ -176,7 +176,7 @@ export function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker
-        .register("./sw.js?v=4.0")
+        .register("./sw.js?v=4.1")
         .then((reg) => {
           reg.update().catch(() => {});
         })
@@ -279,6 +279,147 @@ export function toggleFavoriteId(uid, fileId) {
   return { added, set: setObj };
 }
 
+
+export const DEFAULT_PROFILE_COVER = "./profile-cover.png?v=4.1";
+
+export function isSafeImageUrl(url) {
+  if (!isSafeHttpsUrl(url)) return false;
+  const lower = url.trim().toLowerCase();
+  if (/\.svgz?(\?|#|$)/i.test(lower)) return false;
+  return true;
+}
+
+export function extractImageUrlFromText(str = "") {
+  const raw = String(str || "").trim();
+  if (!raw) return { text: "", imageUrl: "" };
+
+  // 1. Check <img ... src="https://..."> embed code
+  const imgTagMatch = raw.match(/<img\b[^>]*\bsrc\s*=\s*(?:"(https:\/\/[^"\s<>]+)"|'(https:\/\/[^'\s<>]+)')[^>]*>/i);
+  if (imgTagMatch) {
+    const url = (imgTagMatch[1] || imgTagMatch[2] || "").trim();
+    const restText = raw.replace(imgTagMatch[0], "").trim();
+    if (isSafeImageUrl(url)) {
+      return { text: restText, imageUrl: url };
+    }
+  }
+
+  // 2. Check direct https:// image URL (by extension or known storage URLs)
+  const urlMatch = raw.match(/https:\/\/[^\s<>"']+/i);
+  if (urlMatch) {
+    const candidate = urlMatch[0].replace(/[),.;]+$/, "");
+    const isLikelyImg =
+      /\.(png|jpe?g|webp|gif|avif|bmp)(\?|#|$)/i.test(candidate) ||
+      /\/storage\/v1\/object\/public\//i.test(candidate) ||
+      /firebasestorage\.googleapis\.com/i.test(candidate);
+    if (isLikelyImg && isSafeImageUrl(candidate)) {
+      const restText = raw.replace(urlMatch[0], "").trim();
+      return { text: restText, imageUrl: candidate };
+    }
+  }
+
+  return { text: raw, imageUrl: "" };
+}
+
+export function normalizeBioForSave(rawBio = "") {
+  const trimmed = String(rawBio || "").trim();
+  if (!trimmed) return "";
+  const parsed = extractImageUrlFromText(trimmed);
+  if (parsed.imageUrl) {
+    const compact = parsed.text ? `${parsed.text}\n${parsed.imageUrl}` : parsed.imageUrl;
+    if (compact.length <= 200) return compact;
+    if (parsed.imageUrl.length <= 200) return parsed.imageUrl;
+    throw new Error("رابط صورة النبذة طويل جداً (الحد الأقصى 200 حرف). ارفع الصورة بزر (إضافة صورة للنبذة) للحصول على رابط قصير.");
+  }
+  return trimmed.slice(0, 200);
+}
+
+export function getCachedCover(uid) {
+  if (!uid) return "";
+  try {
+    const v = localStorage.getItem(`sv_cover_${uid}`) || "";
+    return isSafeImageUrl(v) ? v : "";
+  } catch {
+    return "";
+  }
+}
+
+export function cacheCover(uid, url) {
+  if (!uid) return;
+  try {
+    if (url && isSafeImageUrl(url)) {
+      localStorage.setItem(`sv_cover_${uid}`, url);
+    } else {
+      localStorage.removeItem(`sv_cover_${uid}`);
+    }
+  } catch {}
+}
+
+export function resolveProfileCover(uid, profile) {
+  if (profile && typeof profile.coverURL === "string" && isSafeImageUrl(profile.coverURL)) {
+    return profile.coverURL.trim();
+  }
+  const cached = getCachedCover(uid);
+  if (cached) return cached;
+  return DEFAULT_PROFILE_COVER;
+}
+
+export function applyProfileCover(el, url) {
+  if (!el) return;
+  const target = (url && (url === DEFAULT_PROFILE_COVER || isSafeImageUrl(url))) ? url : DEFAULT_PROFILE_COVER;
+  el.style.backgroundImage = `url("${target}")`;
+  if (target !== DEFAULT_PROFILE_COVER) {
+    const probe = new Image();
+    probe.onerror = () => {
+      el.style.backgroundImage = `url("${DEFAULT_PROFILE_COVER}")`;
+    };
+    probe.src = target;
+  }
+}
+
+export async function uploadCoverImage(user, file) {
+  if (!user || !file) throw new Error("صورة الغلاف غير متوفرة.");
+  const ext = getFileExtension(file.name);
+  if (!isImageExtension(ext)) {
+    throw new Error("يُسمح فقط بصور PNG, JPG, WEBP, GIF لصورة الغلاف.");
+  }
+  if (file.size > 6 * 1024 * 1024) {
+    throw new Error("حجم صورة الغلاف يجب أن يكون أقل من 6 MB.");
+  }
+  const path = `${user.uid}/covers/c_${Date.now().toString(36)}.${ext}`.slice(0, 260);
+  const { publicUrl } = await uploadBlobToActiveProvider(path, file);
+  return { publicUrl, storagePath: path };
+}
+
+export async function uploadBioImage(user, file) {
+  if (!user || !file) throw new Error("صورة النبذة غير متوفرة.");
+  const ext = getFileExtension(file.name);
+  if (!isImageExtension(ext)) {
+    throw new Error("يُسمح فقط بصور PNG, JPG, WEBP, GIF لصورة النبذة.");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("حجم صورة النبذة يجب أن يكون أقل من 5 MB.");
+  }
+  // مسار قصير جداً حتى يوافق حد الـ 200 حرف في قواعد Firebase الحالية
+  const path = `${user.uid}/b/b${Date.now().toString(36)}.${ext}`;
+  const { publicUrl } = await uploadBlobToActiveProvider(path, file);
+  return { publicUrl, storagePath: path };
+}
+
+export async function saveUserCover(user, coverURL) {
+  if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
+  const cleaned = String(coverURL || "").trim().slice(0, 500);
+  if (cleaned && !isSafeImageUrl(cleaned)) {
+    throw new Error("رابط صورة الغلاف يجب أن يبدأ بـ https:// ويكون لصورة صالحة.");
+  }
+  cacheCover(user.uid, cleaned);
+  try {
+    await update(ref(db, `users/${user.uid}`), { coverURL: cleaned });
+    return { coverURL: cleaned, syncedToCloud: true };
+  } catch {
+    return { coverURL: cleaned, syncedToCloud: false };
+  }
+}
+
 export async function getUserProfile(uid) {
   if (!uid) return null;
   const snap = await get(ref(db, `users/${uid}`));
@@ -322,7 +463,7 @@ export async function saveUserProfile(user, { name, bio, photoURL }) {
   const safeName = String(name || "").trim().slice(0, 80);
   if (!safeName) throw new Error("الاسم مطلوب.");
 
-  const safeBio = String(bio || "").trim().slice(0, 200);
+  const safeBio = normalizeBioForSave(bio);
   const rawPhoto = String(photoURL || "").trim().slice(0, 500);
   if (rawPhoto && !isSafeHttpsUrl(rawPhoto)) {
     throw new Error("رابط الصورة يجب أن يبدأ بـ https:// ويكون صالحاً.");

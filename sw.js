@@ -1,4 +1,4 @@
-const CACHE_NAME = "skyvault-v10";
+const CACHE_NAME = "skyvault-v11";
 
 const CORE_ASSETS = [
   "./",
@@ -14,14 +14,15 @@ const CORE_ASSETS = [
   "./terms.html",
   "./404.html",
   "./offline.html",
-  "./config.js?v=4.0",
-  "./app.js?v=4.0",
-  "./layout.js?v=4.0",
-  "./qr.js?v=4.0",
-  "./style.css?v=4.0",
-  "./manifest.json?v=4.0",
+  "./config.js?v=4.1",
+  "./app.js?v=4.1",
+  "./layout.js?v=4.1",
+  "./qr.js?v=4.1",
+  "./style.css?v=4.1",
+  "./manifest.json?v=4.1",
   "./favicon.ico",
   "./og-cover.png",
+  "./profile-cover.png?v=4.1",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"

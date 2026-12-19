@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
   siteName: "SkyVault",
-  version: "4.0",
+  version: "4.1",
   siteUrl: "https://basher-hn.github.io/skyvault/",
   tagline: "سحابة فخمة وسريعة لرفع ومشاركة ملفاتك وصورك",
   maxFileSizeMB: 50,

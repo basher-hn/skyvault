@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <meta name="description" content="تحديث بيانات الحساب." />
+  <meta name="description" content="SkyVault — سحابة عربية فخمة وسريعة لرفع ومشاركة ملفاتك وصورك بدون إعلانات." />
   <meta name="robots" content="noindex, nofollow" />
   <title>SkyVault — تعديل الملف الشخصي</title>
   <script>(function(){try{var t=localStorage.getItem('sv_theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -14,21 +14,22 @@
   <link rel="icon" href="./favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.json?v=4.0" />
-  <link rel="stylesheet" href="./style.css?v=4.0" />
+  <link rel="manifest" href="./manifest.json?v=4.1" />
+  <link rel="stylesheet" href="./style.css?v=4.1" />
 </head>
 <body>
   <main class="sv-main sv-main-narrow">
     <div class="sv-page-head">
       <div>
         <h1 class="sv-page-title">تعديل الملف الشخصي</h1>
-        <p class="sv-muted">حدّث اسمك وصورتك والنبذة التعريفية وشاهد المعاينة مباشرة</p>
+        <p class="sv-muted">حدّث صورتك الشخصية، صورة الغلاف، والنبذة (نص أو صورة) وشاهد المعاينة مباشرة</p>
       </div>
       <a class="sv-btn sv-btn-secondary sv-btn-sm" href="./profile.html">رجوع للبروفايل</a>
     </div>
 
+    <!-- Live Profile Card Preview -->
     <section class="sv-profile-shell" style="margin-bottom:20px;">
-      <div class="sv-profile-cover sv-profile-cover-sm"></div>
+      <div id="preview-cover" class="sv-profile-cover sv-profile-cover-sm"></div>
       <div class="sv-profile-body" style="padding-bottom:18px;">
         <div class="sv-profile-top sv-profile-top-sm">
           <div class="sv-avatar-wrap sv-avatar-wrap-sm">
@@ -37,8 +38,11 @@
           </div>
           <div class="sv-profile-identity-sm">
             <div id="preview-name" style="font-size:19px; font-weight:800;">اسمك هنا</div>
-            <div id="preview-bio" class="sv-muted" style="font-size:13.5px;">نبذتك التعريفية ستظهر هنا...</div>
+            <div id="preview-bio-text" class="sv-muted" style="font-size:13.5px;">نبذتك التعريفية ستظهر هنا...</div>
           </div>
+        </div>
+        <div id="preview-bio-img-wrap" class="sv-bio-image-wrap" style="display:none; max-height:175px; margin-top:8px;">
+          <img id="preview-bio-img" src="" alt="معاينة صورة النبذة" style="max-height:175px;" />
         </div>
       </div>
     </section>
@@ -49,11 +53,33 @@
         <input id="name-input" class="sv-input" type="text" maxlength="80" placeholder="اكتب اسمك" required />
       </div>
 
+      <!-- Profile Cover Controls -->
       <div class="sv-field">
-        <label for="bio-input">النبذة التعريفية <span id="bio-count" class="sv-muted" style="font-size:12px;">(0/200)</span></label>
-        <textarea id="bio-input" class="sv-textarea" maxlength="200" placeholder="اكتب نبذة مختصرة عنك..."></textarea>
+        <label for="cover-input">صورة غلاف البروفايل (اختر صورة من جهازك أو اتركه فارغاً للغلاف الفخم الافتراضي)</label>
+        <div class="sv-row" style="gap:8px;">
+          <input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <button id="upload-cover-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button">اختيار صورة غلاف من الجهاز</button>
+          <button id="reset-cover-btn" class="sv-btn sv-btn-secondary sv-btn-sm" type="button">الغلاف الافتراضي</button>
+          <span id="cover-upload-note" class="sv-muted" style="font-size:12.5px;">حد أقصى 6 MB</span>
+        </div>
+        <input id="cover-input" class="sv-input" type="url" maxlength="500" placeholder="رابط صورة الغلاف (https://...) أو اتركه فارغاً للافتراضي" dir="ltr" />
       </div>
 
+      <!-- Smart Bio (Text OR Image Embed Code OR Direct Image Upload) -->
+      <div class="sv-field">
+        <label for="bio-input">
+          النبذة التعريفية (نص، أو كود تضمين صورة، أو رابط صورة)
+          <span id="bio-count" class="sv-muted" style="font-size:12px;">(0/200)</span>
+        </label>
+        <div class="sv-row" style="gap:8px;">
+          <input id="bio-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <button id="upload-bio-img-btn" class="sv-btn sv-btn-soft sv-btn-sm" type="button">إضافة صورة للنبذة من الجهاز</button>
+          <span id="bio-img-note" class="sv-muted" style="font-size:12.5px;">يدعم كود &lt;img src="..."&gt; أو رابط https://</span>
+        </div>
+        <textarea id="bio-input" class="sv-textarea" maxlength="400" placeholder="اكتب نبذة مختصرة عنك، أو الصق كود/رابط صورة لعرضها داخل النبذة..."></textarea>
+      </div>
+
+      <!-- Avatar Controls -->
       <div class="sv-field">
         <label for="photo-input">الصورة الشخصية (ارفع من الجهاز أو الصق رابط https://)</label>
         <div class="sv-row" style="gap:8px;">
@@ -75,33 +101,59 @@
 
   <script type="module">
     import {
+      DEFAULT_PROFILE_COVER,
       getUserProfile,
       saveUserProfile,
+      saveUserCover,
       uploadAvatarImage,
+      uploadCoverImage,
+      uploadBioImage,
       isImageExtension,
       getFileExtension,
-      applyAvatarWithFallback
-    } from "./app.js?v=4.0";
-    import { mountLayout, showToast } from "./layout.js?v=4.0";
+      applyAvatarWithFallback,
+      extractImageUrlFromText,
+      resolveProfileCover,
+      applyProfileCover
+    } from "./app.js?v=4.1";
+    import { mountLayout, showToast } from "./layout.js?v=4.1";
 
     const nameInput = document.getElementById("name-input");
     const bioInput = document.getElementById("bio-input");
     const bioCount = document.getElementById("bio-count");
     const photoInput = document.getElementById("photo-input");
+    const coverInput = document.getElementById("cover-input");
+
     const avatarFile = document.getElementById("avatar-file");
     const uploadAvatarBtn = document.getElementById("upload-avatar-btn");
     const avatarUploadNote = document.getElementById("avatar-upload-note");
 
+    const coverFile = document.getElementById("cover-file");
+    const uploadCoverBtn = document.getElementById("upload-cover-btn");
+    const resetCoverBtn = document.getElementById("reset-cover-btn");
+    const coverUploadNote = document.getElementById("cover-upload-note");
+
+    const bioImageFile = document.getElementById("bio-image-file");
+    const uploadBioImgBtn = document.getElementById("upload-bio-img-btn");
+    const bioImgNote = document.getElementById("bio-img-note");
+
+    const previewCover = document.getElementById("preview-cover");
     const previewAvatar = document.getElementById("preview-avatar");
     const previewFallback = document.getElementById("preview-fallback");
     const previewName = document.getElementById("preview-name");
-    const previewBio = document.getElementById("preview-bio");
+    const previewBioText = document.getElementById("preview-bio-text");
+    const previewBioImgWrap = document.getElementById("preview-bio-img-wrap");
+    const previewBioImg = document.getElementById("preview-bio-img");
+
     const saveBtn = document.getElementById("save-btn");
     const statusAlert = document.getElementById("status-alert");
 
     let currentUser = null;
     let pendingAvatarFile = null;
-    let localPreviewUrl = null;
+    let localAvatarUrl = null;
+    let pendingCoverFile = null;
+    let localCoverUrl = null;
+    let pendingBioFile = null;
+    let localBioImgUrl = null;
 
     function setAlert(msg, type = "info") {
       if (!msg) {
@@ -115,34 +167,73 @@
 
     function updatePreview() {
       const n = nameInput.value.trim() || "اسمك هنا";
-      const b = bioInput.value.trim() || "نبذتك التعريفية ستظهر هنا...";
       previewName.textContent = n;
-      previewBio.textContent = b;
-      bioCount.textContent = `(${bioInput.value.length}/200)`;
 
-      if (localPreviewUrl) {
+      const parsedBio = extractImageUrlFromText(bioInput.value);
+      const effectiveBioLen = parsedBio.imageUrl
+        ? (parsedBio.text ? `${parsedBio.text}\n${parsedBio.imageUrl}`.length : parsedBio.imageUrl.length)
+        : bioInput.value.length;
+      bioCount.textContent = `(${effectiveBioLen}/200)`;
+
+      const imgSrc = localBioImgUrl || parsedBio.imageUrl;
+      if (parsedBio.text) {
+        previewBioText.textContent = parsedBio.text;
+        previewBioText.style.display = "block";
+      } else if (imgSrc) {
+        previewBioText.style.display = "none";
+      } else {
+        previewBioText.textContent = "نبذتك التعريفية ستظهر هنا...";
+        previewBioText.style.display = "block";
+      }
+
+      if (imgSrc) {
+        previewBioImg.src = imgSrc;
+        previewBioImgWrap.style.display = "flex";
+      } else {
+        previewBioImgWrap.style.display = "none";
+      }
+
+      if (localAvatarUrl) {
         previewAvatar.onerror = null;
         previewAvatar.onload = null;
-        previewAvatar.src = localPreviewUrl;
+        previewAvatar.src = localAvatarUrl;
         previewAvatar.style.display = "block";
         previewFallback.style.display = "none";
       } else {
         applyAvatarWithFallback(previewAvatar, previewFallback, photoInput.value.trim(), n);
       }
+
+      if (localCoverUrl) {
+        previewCover.style.backgroundImage = `url("${localCoverUrl}")`;
+      } else {
+        applyProfileCover(previewCover, coverInput.value.trim() || DEFAULT_PROFILE_COVER);
+      }
     }
 
     nameInput.addEventListener("input", updatePreview);
     bioInput.addEventListener("input", updatePreview);
+
     photoInput.addEventListener("input", () => {
-      if (localPreviewUrl) {
-        URL.revokeObjectURL(localPreviewUrl);
-        localPreviewUrl = null;
+      if (localAvatarUrl) {
+        URL.revokeObjectURL(localAvatarUrl);
+        localAvatarUrl = null;
         pendingAvatarFile = null;
         avatarUploadNote.textContent = "حد أقصى 5 MB • تُرفع عند الحفظ";
       }
       updatePreview();
     });
 
+    coverInput.addEventListener("input", () => {
+      if (localCoverUrl) {
+        URL.revokeObjectURL(localCoverUrl);
+        localCoverUrl = null;
+        pendingCoverFile = null;
+        coverUploadNote.textContent = "حد أقصى 6 MB";
+      }
+      updatePreview();
+    });
+
+    // Avatar picker
     uploadAvatarBtn.addEventListener("click", () => avatarFile.click());
     avatarFile.addEventListener("change", () => {
       const file = avatarFile.files?.[0];
@@ -156,10 +247,63 @@
         showToast("حجم الصورة الشخصية يجب أن يكون أقل من 5 MB.", "error");
         return;
       }
-      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+      if (localAvatarUrl) URL.revokeObjectURL(localAvatarUrl);
       pendingAvatarFile = file;
-      localPreviewUrl = URL.createObjectURL(file);
+      localAvatarUrl = URL.createObjectURL(file);
       avatarUploadNote.textContent = `تم اختيار: ${file.name} — اضغط حفظ التعديلات`;
+      updatePreview();
+    });
+
+    // Cover picker + Reset
+    uploadCoverBtn.addEventListener("click", () => coverFile.click());
+    coverFile.addEventListener("change", () => {
+      const file = coverFile.files?.[0];
+      coverFile.value = "";
+      if (!file) return;
+      if (!isImageExtension(getFileExtension(file.name))) {
+        showToast("يُسمح فقط بصور PNG, JPG, WEBP, GIF.", "error");
+        return;
+      }
+      if (file.size > 6 * 1024 * 1024) {
+        showToast("حجم صورة الغلاف يجب أن يكون أقل من 6 MB.", "error");
+        return;
+      }
+      if (localCoverUrl) URL.revokeObjectURL(localCoverUrl);
+      pendingCoverFile = file;
+      localCoverUrl = URL.createObjectURL(file);
+      coverUploadNote.textContent = `غلاف جاهز: ${file.name} — اضغط حفظ التعديلات`;
+      updatePreview();
+    });
+
+    resetCoverBtn.addEventListener("click", () => {
+      if (localCoverUrl) {
+        URL.revokeObjectURL(localCoverUrl);
+        localCoverUrl = null;
+      }
+      pendingCoverFile = null;
+      coverInput.value = "";
+      coverUploadNote.textContent = "تم اختيار الغلاف الفخم الافتراضي — اضغط حفظ";
+      updatePreview();
+    });
+
+    // Bio image picker
+    uploadBioImgBtn.addEventListener("click", () => bioImageFile.click());
+    bioImageFile.addEventListener("change", () => {
+      const file = bioImageFile.files?.[0];
+      bioImageFile.value = "";
+      if (!file) return;
+      if (!isImageExtension(getFileExtension(file.name))) {
+        showToast("يُسمح فقط بصور PNG, JPG, WEBP, GIF.", "error");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("حجم صورة النبذة يجب أن يكون أقل من 5 MB.", "error");
+        return;
+      }
+      if (localBioImgUrl) URL.revokeObjectURL(localBioImgUrl);
+      pendingBioFile = file;
+      localBioImgUrl = URL.createObjectURL(file);
+      bioImgNote.textContent = `صورة جاهزة للنبذة: ${file.name} — تُرفع عند الحفظ`;
       updatePreview();
     });
 
@@ -173,6 +317,8 @@
         nameInput.value = data.name || user.displayName || "";
         bioInput.value = data.bio || "";
         photoInput.value = data.photoURL || user.photoURL || "";
+        const resolvedCover = resolveProfileCover(user.uid, data);
+        coverInput.value = resolvedCover === DEFAULT_PROFILE_COVER ? "" : resolvedCover;
         updatePreview();
       }
     });
@@ -182,28 +328,53 @@
       if (!currentUser) return;
       saveBtn.disabled = true;
       uploadAvatarBtn.disabled = true;
+      uploadCoverBtn.disabled = true;
+      uploadBioImgBtn.disabled = true;
       setAlert("جاري حفظ التعديلات...", "info");
+
       try {
         let finalPhotoUrl = photoInput.value.trim();
+        let finalCoverUrl = coverInput.value.trim();
+        let finalBio = bioInput.value.trim();
+
         if (pendingAvatarFile) {
-          setAlert("جاري رفع الصورة الشخصية الجديدة...", "info");
-          const uploaded = await uploadAvatarImage(currentUser, pendingAvatarFile);
-          finalPhotoUrl = uploaded.publicUrl;
+          setAlert("جاري رفع الصورة الشخصية...", "info");
+          const up = await uploadAvatarImage(currentUser, pendingAvatarFile);
+          finalPhotoUrl = up.publicUrl;
           photoInput.value = finalPhotoUrl;
           pendingAvatarFile = null;
-          if (localPreviewUrl) {
-            URL.revokeObjectURL(localPreviewUrl);
-            localPreviewUrl = null;
-          }
-          avatarUploadNote.textContent = "تم رفع الصورة وحفظها بنجاح.";
+          if (localAvatarUrl) { URL.revokeObjectURL(localAvatarUrl); localAvatarUrl = null; }
         }
+
+        if (pendingCoverFile) {
+          setAlert("جاري رفع صورة الغلاف...", "info");
+          const upC = await uploadCoverImage(currentUser, pendingCoverFile);
+          finalCoverUrl = upC.publicUrl;
+          coverInput.value = finalCoverUrl;
+          pendingCoverFile = null;
+          if (localCoverUrl) { URL.revokeObjectURL(localCoverUrl); localCoverUrl = null; }
+        }
+
+        if (pendingBioFile) {
+          setAlert("جاري رفع صورة النبذة...", "info");
+          const upB = await uploadBioImage(currentUser, pendingBioFile);
+          const parsed = extractImageUrlFromText(finalBio);
+          finalBio = parsed.text ? `${parsed.text}\n${upB.publicUrl}` : upB.publicUrl;
+          bioInput.value = finalBio;
+          pendingBioFile = null;
+          if (localBioImgUrl) { URL.revokeObjectURL(localBioImgUrl); localBioImgUrl = null; }
+        }
+
         await saveUserProfile(currentUser, {
           name: nameInput.value,
-          bio: bioInput.value,
+          bio: finalBio,
           photoURL: finalPhotoUrl
         });
-        setAlert("تم حفظ التعديلات ومزامنتها في كل الصفحات.", "success");
-        showToast("تم تحديث ملفك الشخصي بنجاح!", "success");
+
+        await saveUserCover(currentUser, finalCoverUrl);
+
+        setAlert("تم حفظ كل التعديلات بنجاح!", "success");
+        showToast("تم تحديث ملفك الشخصي والغلاف بنجاح!", "success");
         setTimeout(() => { window.location.href = "./profile.html"; }, 700);
       } catch (err) {
         setAlert("فشل الحفظ: " + err.message, "error");
@@ -211,6 +382,8 @@
       } finally {
         saveBtn.disabled = false;
         uploadAvatarBtn.disabled = false;
+        uploadCoverBtn.disabled = false;
+        uploadBioImgBtn.disabled = false;
       }
     });
   </script>
